@@ -2,6 +2,7 @@
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator, MinLengthValidator
 from django.db import models
+from django.utils import timezone
 from datetime import date
 
 from .validators import validar_nombre, validar_rut
@@ -69,7 +70,11 @@ class Visita(models.Model):
         super().clean()
         errors = {}
         if self.fecha and self.hora_entrada:
-            entrada_fecha = self.hora_entrada.date()
+            entrada_fecha = (
+                timezone.localdate(self.hora_entrada)
+                if timezone.is_aware(self.hora_entrada)
+                else self.hora_entrada.date()
+            )
             if entrada_fecha < self.fecha:
                 errors["hora_entrada"] = (
                     "La fecha de entrada no puede ser anterior a la fecha solicitada."

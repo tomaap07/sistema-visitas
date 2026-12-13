@@ -16,10 +16,10 @@ admin.site.index_title = "Panel de control de visitas"
 
 
 # Acción masiva para registrar la salida de visitas pendientes.
-@admin.action(description="Marcar salida de las visitas seleccionadas")
+@admin.action(permissions=["change"], description="Marcar salida de las visitas seleccionadas")
 def marcar_salida(modeladmin, request, queryset):
-    visitas_pendientes = queryset.filter(hora_salida__isnull=True)
-    actualizadas = visitas_pendientes.update(hora_salida=timezone.now())
+    now = timezone.now()
+    actualizadas = queryset.filter(hora_salida__isnull=True, hora_entrada__lte=now).update(hora_salida=now)
 
     if actualizadas:
         modeladmin.message_user(
@@ -30,7 +30,7 @@ def marcar_salida(modeladmin, request, queryset):
     else:
         modeladmin.message_user(
             request,
-            "Las visitas seleccionadas ya tienen registrada su salida.",
+            "Las visitas seleccionadas ya cerraron o todavía no han entrado.",
             messages.WARNING,
         )
 

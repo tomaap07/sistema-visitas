@@ -1,9 +1,10 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone as datetime_timezone
 
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 from django.urls import reverse
 from django.db import OperationalError
+from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from unittest.mock import patch
@@ -122,16 +123,36 @@ class ConexionBaseDeDatosTests(TestCase):
         user = get_user_model().objects.create_superuser(username='gestor', password='ClaveLargaSegura123!')
         person = Persona.objects.create(rut='12345678-5', nombre='Ana', apellido='Perez')
         visit = Visita.objects.create(persona=person, motivo_visita='Reunion', fecha=timezone.localdate(), hora_entrada=timezone.now())
+        future = Visita.objects.create(persona=person, motivo_visita='Futura', fecha=timezone.localdate(), hora_entrada=timezone.now() + timedelta(hours=1))
         self.client.force_login(user)
-        response = self.client.post('/admin/caso1_visitas/visita/', {'action':'marcar_salida', '_selected_action':[str(visit.pk)]})
+        response = self.client.post('/admin/caso1_visitas/visita/', {'action':'marcar_salida', '_selected_action':[visit.pk, future.pk]})
         self.assertEqual(response.status_code, 302)
         visit.refresh_from_db()
         self.assertIsNotNone(visit.hora_salida)
+        future.refresh_from_db()
+        self.assertIsNone(future.hora_salida)
         token_response = self.client.post('/api/token/', data={'username':'gestor','password':'ClaveLargaSegura123!'}, content_type='application/json')
         self.assertEqual(token_response.status_code, 200)
         token = token_response.json()['access']
         response = self.client.get('/api/visitas/', HTTP_AUTHORIZATION='Bearer ' + token)
         self.assertEqual(response.status_code, 200)
+
+    def test_admin_view_only_cannot_register_departures(self):
+        user = get_user_model().objects.create_user(username='admin-lectura', is_staff=True)
+        user.user_permissions.add(Permission.objects.get(content_type__app_label='caso1_visitas', codename='view_visita'))
+        self.client.force_login(user)
+        person = Persona.objects.create(rut='12345678-5', nombre='Ana', apellido='Perez')
+        visit = Visita.objects.create(persona=person, motivo_visita='Prueba', fecha=timezone.localdate(), hora_entrada=timezone.now())
+        self.assertNotContains(self.client.get('/admin/caso1_visitas/visita/'), 'Marcar salida de las visitas seleccionadas')
+        self.client.post('/admin/caso1_visitas/visita/', {'action':'marcar_salida', '_selected_action':[visit.pk]})
+        visit.refresh_from_db()
+        self.assertIsNone(visit.hora_salida)
+
+    def test_visit_date_validation_uses_santiago_day(self):
+        visit = Visita(fecha=date(2026, 12, 13), hora_entrada=datetime(2026, 12, 13, 1, tzinfo=datetime_timezone.utc))
+        with self.assertRaises(ValidationError) as error:
+            visit.clean()
+        self.assertIn('hora_entrada', error.exception.message_dict)
 
     def test_login_password_change_and_logout(self):
         user = get_user_model().objects.create_superuser(username='adminlocal', password='ClaveInicialSegura123!')
