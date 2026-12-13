@@ -13,23 +13,35 @@ from caso1_visitas.models import Persona, Visita
 class Command(BaseCommand):
     help = "Prepara la cuenta y los registros ficticios del sitio de evaluación."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--solo-lectura",
+            action="store_true",
+            help="Crea sólo una cuenta de consulta con EVALUATION_USERNAME y EVALUATION_PASSWORD.",
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
         if not settings.EVALUATION_MODE or not settings.EVALUATION_USERNAME or not settings.EVALUATION_PASSWORD:
             raise CommandError("Configura primero la instancia aislada de evaluación.")
 
         account, _ = get_user_model().objects.get_or_create(username=settings.EVALUATION_USERNAME)
+        read_only = options["solo_lectura"]
         account.is_active = True
-        account.is_staff = True
+        account.is_staff = not read_only
         account.is_superuser = False
         account.set_password(settings.EVALUATION_PASSWORD)
         account.save()
-        account.user_permissions.set(
-            Permission.objects.filter(
-                content_type__app_label="caso1_visitas",
-                content_type__model__in=["persona", "visita"],
-            )
+        perms = Permission.objects.filter(
+            content_type__app_label="caso1_visitas",
+            content_type__model__in=["persona", "visita"],
         )
+        if read_only:
+            account.groups.clear()
+            account.user_permissions.set(perms.filter(codename__in=["view_persona", "view_visita"]))
+            self.stdout.write(self.style.SUCCESS("Cuenta de solo lectura preparada."))
+            return
+        account.user_permissions.set(perms)
 
         visitors = [
             ("12345678-5", "Elena", "Prueba"),

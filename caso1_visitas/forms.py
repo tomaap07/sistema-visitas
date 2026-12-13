@@ -4,7 +4,7 @@ from .models import Persona, Visita
 from .validators import normalizar_rut, validar_nombre
 
 
-# Formulario público para registrar una visita y sus datos personales.
+# Formulario de recepción para registrar una visita y su persona.
 class VisitaForm(forms.ModelForm):
     # Datos de identidad visibles en el formulario de recepción.
     nombre = forms.CharField(
@@ -47,7 +47,7 @@ class VisitaForm(forms.ModelForm):
         }),
     )
 
-    # Campos propios de una visita y estilos del formulario público.
+    # Campos propios de una visita y estilos del formulario.
     class Meta:
         model = Visita
         fields = ['nombre', 'apellido', 'rut', 'motivo_visita', 'fecha', 'hora_entrada']

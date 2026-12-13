@@ -8,6 +8,8 @@ ES04 añade un tablero de recepción con ocupación en vivo y un gráfico intera
 
 - [Sitio publicado](https://sistema-visitas-kohl.vercel.app/visitas/)
 - [Cliente web JWT](https://sistema-visitas-kohl.vercel.app/cliente/)
+- [Cliente externo de evaluación ES03](https://hallow-agenda-cliente-es03.vercel.app/)
+- [API de evaluación ES03](https://hallow-agenda-evaluacion.vercel.app/api/)
 - [API pública (requiere Bearer para datos)](https://sistema-visitas-kohl.vercel.app/api/)
 - [Repositorio del cliente](https://github.com/tomaap07/sistema-visitas-cliente)
 - [Entrega técnica ES04 y pruebas](docs/ES04_ENTREGA.md)

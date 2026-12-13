@@ -13,6 +13,7 @@ from .models import Persona, Visita
 
 class DatosAdministradosVisiblesTests(TestCase):
     def setUp(self):
+        self.client.force_login(get_user_model().objects.create_superuser(username="revision"))
         self.persona = Persona.objects.create(
             rut="12345678-5",
             nombre="Ana",
@@ -25,7 +26,7 @@ class DatosAdministradosVisiblesTests(TestCase):
             hora_entrada=timezone.make_aware(datetime(2026, 10, 13, 10, 30)),
         )
 
-    def test_visita_creada_en_admin_aparece_en_listado_publico(self):
+    def test_visita_creada_en_admin_aparece_en_listado_autorizado(self):
         response = self.client.get(reverse("visita_list"))
 
         self.assertContains(response, "Ana")
@@ -47,6 +48,7 @@ class DatosAdministradosVisiblesTests(TestCase):
 
 class ConexionBaseDeDatosTests(TestCase):
     def test_unavailable_database_returns_a_recoverable_page(self):
+        self.client.force_login(get_user_model().objects.create_superuser(username="recepcion"))
         with patch('caso1_visitas.views.Visita.objects.select_related', side_effect=OperationalError('offline')):
             response = self.client.get(reverse('visita_list'))
         self.assertEqual(response.status_code, 503)
@@ -54,6 +56,7 @@ class ConexionBaseDeDatosTests(TestCase):
         self.assertEqual(response['Retry-After'], '30')
 
     def test_create_and_view_a_visit(self):
+        self.client.force_login(get_user_model().objects.create_superuser(username="recepcion"))
         response = self.client.post(reverse('visita_create'), {
             'nombre': 'Ana',
             'apellido': 'Perez',
@@ -74,7 +77,7 @@ class ConexionBaseDeDatosTests(TestCase):
                 self.assertEqual(self.client.get(url, HTTP_ACCEPT='text/html').status_code, 200)
 
     def test_ambience_is_available_on_public_admin_and_browsable_api(self):
-        urls = ['/visitas/', '/admin/login/', '/api/visitas/']
+        urls = ['/visitas/acceso/', '/admin/login/', '/api/visitas/']
         for url in urls:
             with self.subTest(url=url):
                 response = self.client.get(url, HTTP_ACCEPT='text/html')
@@ -146,6 +149,7 @@ class ConexionBaseDeDatosTests(TestCase):
         self.assertEqual(self.client.get('/admin/').status_code, 302)
 
     def test_rut_validation_and_public_edit_restriction(self):
+        self.client.force_login(get_user_model().objects.create_superuser(username="recepcion"))
         response = self.client.post(reverse('visita_create'), {
             'nombre':'Ana', 'apellido':'Perez', 'rut':'12345678-0',
             'motivo_visita':'Reunion', 'fecha':'2026-11-16', 'hora_entrada':'2026-11-16T12:00',
@@ -154,3 +158,35 @@ class ConexionBaseDeDatosTests(TestCase):
         self.assertContains(response, 'dígito verificador')
         self.assertFalse(Visita.objects.exists())
         self.assertEqual(self.client.get('/visitas/1/editar/').status_code, 403)
+
+
+class PermisosRegistroTests(TestCase):
+    def test_anonymous_users_cannot_access_list_detail_or_creation(self):
+        for url in ['/visitas/', '/visitas/1/', '/visitas/nuevo/']:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertRedirects(response, '/visitas/acceso/?next=' + url)
+                self.assertIn('no-store', response['Cache-Control'])
+
+    def test_view_permissions_without_admin_access_allow_reading_but_not_creating(self):
+        user = get_user_model().objects.create_user(username='consulta', password='LecturaSegura123!')
+        view_permissions = Permission.objects.filter(
+            content_type__app_label='caso1_visitas',
+            codename__in=['view_persona', 'view_visita'],
+        )
+        user.user_permissions.set(view_permissions)
+        response = self.client.post(reverse('visita_login'), {
+            'username': 'consulta',
+            'password': 'LecturaSegura123!',
+            'next': '/visitas/',
+        })
+        self.assertRedirects(response, reverse('visita_list'))
+        self.assertEqual(self.client.get(reverse('visita_create')).status_code, 403)
+        self.assertEqual(self.client.post(reverse('visita_create'), {}).status_code, 403)
+        self.assertRedirects(self.client.post(reverse('visita_logout')), reverse('visita_login'))
+
+    def test_account_without_permissions_cannot_read_records(self):
+        user = get_user_model().objects.create_user(username='sin-permisos')
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(reverse('visita_list')).status_code, 403)
+        self.assertEqual(self.client.get(reverse('visita_detail', args=[1])).status_code, 403)

@@ -2,6 +2,9 @@
 
 Cliente independiente HTML/JavaScript que permite a una persona de recepción administrar identidades y visitas desde una interfaz responsive. Consume exclusivamente la API REST Django mediante `fetch`; no conecta directamente con Supabase ni usa sesiones de Django.
 
+- [Cliente publicado para ES03](https://hallow-agenda-cliente-es03.vercel.app/) y [API de evaluación en otro origen](https://hallow-agenda-evaluacion.vercel.app/api/). Usa datos de prueba y cuentas con roles de recepción y consulta.
+- [Cliente de producción](https://sistema-visitas-cliente.vercel.app/) y [API de producción](https://sistema-visitas-kohl.vercel.app/api/).
+
 ## Ejecutar
 
 1. Tener Python 3 instalado.

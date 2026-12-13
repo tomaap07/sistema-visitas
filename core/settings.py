@@ -44,6 +44,7 @@ EVALUATION_MODE = os.getenv('EVALUATION_MODE', 'false').lower() == 'true'
 EVALUATION_USERNAME = os.getenv('EVALUATION_USERNAME', '')
 EVALUATION_PASSWORD = os.getenv('EVALUATION_PASSWORD', '')
 EVALUATION_URL = 'https://hallow-agenda-evaluacion.vercel.app'
+EVALUATION_CLIENT_ORIGIN = 'https://hallow-agenda-cliente-es03.vercel.app'
 
 ALLOWED_HOSTS = [
     '.vercel.app',
@@ -100,6 +101,8 @@ CORS_ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv(
     'https://sistema-visitas-kohl.vercel.app,https://sistema-visitas-cliente.vercel.app,'
     'http://localhost:5500,http://127.0.0.1:5500'
 ).split(',') if origin.strip()]
+if EVALUATION_MODE and EVALUATION_CLIENT_ORIGIN not in CORS_ALLOWED_ORIGINS:
+    CORS_ALLOWED_ORIGINS.append(EVALUATION_CLIENT_ORIGIN)
 CORS_URLS_REGEX = r'^/api/.*$'
 CORS_ALLOW_CREDENTIALS = False
 SIMPLE_JWT = {

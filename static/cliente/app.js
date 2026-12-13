@@ -4,6 +4,7 @@
   const embedded = location.pathname.startsWith('/static/cliente/');
   const base = (embedded ? location.origin : window.HALLOW_CONFIG.apiBase).replace(/\/$/, '');
   document.querySelector('[data-site-link]').href = base + '/visitas/';
+  $('evaluation-note').hidden = embedded || !window.HALLOW_CONFIG.evaluation;
   let access = null, refresh = null, refreshing = null, version = 0;
   let resource = 'personas', records = {personas:[],visitas:[]}, permissions = {}, editing = null, deleting = null;
   let loading = false, writing = false;

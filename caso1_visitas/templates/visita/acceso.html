@@ -1,0 +1,26 @@
+{% extends "visita/base.html" %}
+{% block title %}Iniciar sesión · Hallow Agenda{% endblock %}
+{% block content %}
+<div class="form-layout">
+  <div class="form-intro">
+    <h1>Libro de recepción</h1>
+    <p class="intro">Ingresa con una cuenta autorizada para consultar el registro de visitas.</p>
+    <a class="back-link" href="{% url 'cliente_web' %}">Abrir cliente de recepción</a>
+  </div>
+  <section class="panel" aria-labelledby="login-title">
+    <h2 id="login-title">Iniciar sesión</h2>
+    <form method="post" class="api-form">
+      {% csrf_token %}
+      {% if form.errors %}
+      <div class="form-error" role="alert">{{ form.non_field_errors }}{{ form.username.errors }}{{ form.password.errors }}</div>
+      {% endif %}
+      <div class="fields">
+        <div class="field">{{ form.username.label_tag }}{{ form.username }}</div>
+        <div class="field">{{ form.password.label_tag }}{{ form.password }}</div>
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="form-actions"><button type="submit" class="button">Iniciar sesión</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}
