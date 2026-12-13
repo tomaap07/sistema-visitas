@@ -4,6 +4,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Q, Value
+from django.db.models.functions import Concat
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.cache import never_cache
 from .models import Visita
@@ -24,7 +26,21 @@ def visita_list(request):
     visitas = Visita.objects.select_related("persona").order_by(
         "-fecha",
         "-hora_entrada",
+        "-pk",
     )
+    query = request.GET.get("q", "").strip()[:100]
+    status = request.GET.get("estado", "")
+    if status not in {"dentro", "cerrada"}:
+        status = ""
+    if query:
+        visits_by_name = Concat("persona__nombre", Value(" "), "persona__apellido")
+        rut = query.replace(".", "").replace(" ", "")
+        visits_by_query = Q(visitante__icontains=query) | Q(motivo_visita__icontains=query)
+        if rut:
+            visits_by_query |= Q(persona__rut__icontains=rut)
+        visitas = visitas.alias(visitante=visits_by_name).filter(visits_by_query)
+    if status:
+        visitas = visitas.filter(hora_salida__isnull=status == "dentro")
     paginator = Paginator(visitas, 10)
     page_obj = paginator.get_page(request.GET.get("page"))
     return render(
@@ -34,6 +50,8 @@ def visita_list(request):
             "object_list": page_obj,
             "page_obj": page_obj,
             "total_visitas": paginator.count,
+            "query": query,
+            "status": status,
             "can_register_visit": request.user.has_perms(REGISTER_VISIT),
         },
     )

@@ -1,7 +1,7 @@
 .dashboard {
   --amber: #f0c586;
-  background: linear-gradient(125deg, #152b39f5, #101923fa 70%);
-  border: 1px solid #4d6a79;
+  background: linear-gradient(125deg, #1b3234f5, #111f24fa 70%);
+  border: 1px solid #516f69;
   border-radius: 1rem;
   padding: clamp(1rem, 3.7vw, 2rem);
   margin-bottom: 2rem;

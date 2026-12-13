@@ -110,6 +110,14 @@ class ApiReceptionTests(TestCase):
         data=self.api.get('/api/',HTTP_ACCEPT='application/json').data
         self.assertIn('personas',data);self.assertIn('visitas',data)
 
+    def test_private_api_responses_are_not_cached(self):
+        for path in ('/api/personas/', '/api/visitas/', '/api/me/'):
+            with self.subTest(path=path):
+                response = self.api.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn('no-store', response['Cache-Control'])
+                self.assertIn('private', response['Cache-Control'])
+
     def test_database_failure_returns_json_and_retry(self):
         with patch('caso1_visitas.api.VisitaViewSet.get_queryset',side_effect=OperationalError('offline')):
             response=self.api.get('/api/visitas/')

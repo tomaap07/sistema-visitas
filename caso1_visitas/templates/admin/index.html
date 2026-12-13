@@ -8,8 +8,11 @@
 {% block content %}
 <div id="content-main" class="ha-dashboard">
   <section class="ha-admin-hero">
-    <div><p class="ha-kicker">✦ &nbsp; SALA DE CONTROL</p><h1>Tu refugio para<br><em>cada visita.</em></h1><p>Consulta los movimientos de recepción y gestiona el registro desde un solo lugar.</p></div>
-    <div class="ha-admin-hero__mark" aria-hidden="true"><img class="ha-knight-hero" src="{% static 'recursos-hollow/personajes/knight.png' %}" alt=""><small>HALLOWNEST<br>RECEPCIÓN</small></div>
+    <div class="admin-intro"><p class="ha-kicker">Administración</p><h1>Panel de <em>recepción</em></h1><p>Gestiona personas, visitas y permisos de acceso.</p><a class="ha-hero-button" href="{% url 'cliente_web' %}">Abrir panel en vivo <span aria-hidden="true">↗</span></a></div>
+    <div class="ha-admin-hero__mark" aria-hidden="true">
+      <img class="ha-knight-hero" src="{% static 'recursos-hollow/personajes/knight.png' %}" alt="" decoding="async">
+      <img class="admin-cloth ha-reactive" src="{% static 'recursos-hollow/personajes/cloth.webp' %}" alt="" decoding="async">
+    </div>
   </section>
   {% if resumen_admin %}
   <section class="ha-stats" aria-label="Resumen de recepción">
@@ -21,7 +24,7 @@
     {% endif %}
     {% if resumen_admin.personas != None %}<div class="ha-stat"><span>PERSONAS</span><strong>{{ resumen_admin.personas }}</strong><small>Identidades registradas</small></div>{% endif %}
   </section>{% endif %}
-  <section class="ha-admin-section"><div class="ha-heading"><div><p class="ha-kicker">✦ &nbsp; ACCESOS</p><h2>Herramientas de recepción</h2></div><span>GESTIÓN DEL SISTEMA</span></div>
+  <section class="ha-admin-section"><div class="ha-heading"><h2>Herramientas de recepción</h2></div>
     <div class="ha-modules">
       {% for app in app_list %}<article class="ha-module">
         <div class="ha-module__heading"><div><p class="ha-kicker">{% if app.app_label == 'caso1_visitas' %}RECEPCIÓN{% else %}SEGURIDAD{% endif %}</p><h3><a href="{{ app.app_url }}">{{ app.name }}</a></h3></div><span aria-hidden="true">✧</span></div>
@@ -30,7 +33,7 @@
     </div>
   </section>
   {% if resumen_admin.visitas %}
-  <section class="ha-admin-section ha-recent"><div class="ha-heading"><div><p class="ha-kicker">✦ &nbsp; MOVIMIENTOS</p><h2>Visitas recientes</h2></div>{% if perms.caso1_visitas.view_visita or perms.caso1_visitas.change_visita %}<a href="{% url 'admin:caso1_visitas_visita_changelist' %}">Ver todas →</a>{% endif %}</div>
+  <section class="ha-admin-section ha-recent"><div class="ha-heading"><h2>Visitas recientes</h2>{% if perms.caso1_visitas.view_visita or perms.caso1_visitas.change_visita %}<a href="{% url 'admin:caso1_visitas_visita_changelist' %}">Ver todas →</a>{% endif %}</div>
     <div class="ha-table-wrap"><table><thead><tr><th>Visitante</th><th>Motivo</th><th>Entrada</th><th>Estado</th></tr></thead><tbody>
       {% for visita in resumen_admin.recientes %}<tr><td><a href="{% url 'admin:caso1_visitas_visita_change' visita.pk %}">{{ visita.persona.nombre_completo }}</a></td><td>{{ visita.motivo_visita }}</td><td>{{ visita.hora_entrada|date:"d/m/Y H:i" }}</td><td>{% if visita.esta_dentro %}<span class="ha-status">● &nbsp; Dentro</span>{% else %}<span class="ha-status ha-status--done">Salida registrada</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="ha-empty">Aún no hay visitas registradas.</td></tr>{% endfor %}
     </tbody></table></div>

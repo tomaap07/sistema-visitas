@@ -74,3 +74,35 @@ body.login .submit-row input{width:100%;min-height:46px;background:#a64650;borde
   body .aligned input:not([type="checkbox"]):not([type="radio"]), body .aligned select, body .aligned textarea { max-width: 100%; font-size: 16px; }
   body .submit-row input, body .submit-row a.deletelink { min-height: 44px; }
 }
+
+.ha-admin-hero {
+  isolation: isolate; border-color: #54706d; border-radius: 15px;
+  background: linear-gradient(105deg,#102428,#1c3739);
+}
+.ha-admin-hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg,#112629,#11262910),url("../recursos-hollow/escenarios/hallownest.webp") 68% 48%/cover;
+  opacity: .42;
+}
+.ha-admin-hero .ha-kicker, .ha-admin-hero h1 em { color: #eac894!important; }
+.admin-intro { position: relative; z-index: 1; }
+.admin-intro p:not(.ha-kicker) { color: #c2d0cc; }
+.ha-hero-button {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 44px; box-sizing: border-box; padding: 8px 15px;
+  border-radius: 6px; background: #e7c592; color: #172524!important; font-weight: 650;
+}
+.ha-hero-button:hover { background: #ffdda9; }
+.ha-admin-hero__mark { position: relative; flex: 0 1 255px; min-width: 150px; height: 195px; }
+.ha-admin-hero__mark img { position: absolute; bottom: 0; object-fit: contain; filter: drop-shadow(0 10px 15px #000a); }
+.ha-admin-hero__mark .ha-knight-hero { left: 2%; width: 62%; height: 76%; z-index: 1; }
+.ha-admin-hero__mark .admin-cloth { right: 0; width: 50%; height: 96%; }
+.ha-stat, .ha-module, .ha-table-wrap { border-radius: 9px; }
+.ha-stat, .ha-module { overflow: hidden; }
+.ha-actions .ha-add { border-radius: 5px; background: #243f40; }
+.ha-actions a:focus-visible, .ha-admin-nav a:focus-visible, .ha-hero-button:focus-visible { outline: 2px solid #eac894; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .ha-admin-hero { padding: 22px 18px; min-height: 195px; gap: 4px; }
+  .ha-admin-hero h1 { max-width: 10ch; }
+  .ha-admin-hero__mark { display: block; position: absolute; right: 8px; bottom: 14px; height: 115px; width: 100px; min-width: 0; opacity: .46; }
+  .ha-admin-hero p:not(.ha-kicker) { max-width: 24ch; }
+}

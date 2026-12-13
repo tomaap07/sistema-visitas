@@ -46,6 +46,19 @@ class DatosAdministradosVisiblesTests(TestCase):
         self.assertContains(response, "Beatriz")
         self.assertNotContains(response, "Ana")
 
+    def test_register_combines_search_and_visit_status(self):
+        closed = Visita.objects.create(
+            persona=self.persona, motivo_visita="Acceso finalizado",
+            fecha=self.visita.fecha, hora_entrada=self.visita.hora_entrada,
+            hora_salida=self.visita.hora_entrada + timedelta(hours=1),
+        )
+        url = reverse("visita_list")
+        response = self.client.get(url, {"q": "Ana Pérez", "estado": "dentro"})
+        self.assertEqual(list(response.context["object_list"]), [self.visita])
+        response = self.client.get(url, {"q": "12.345.678-5", "estado": "cerrada"})
+        self.assertEqual(list(response.context["object_list"]), [closed])
+        self.assertContains(self.client.get(url, {"q": "ninguna"}), "No hay visitas que coincidan.")
+
 
 class ConexionBaseDeDatosTests(TestCase):
     def test_unavailable_database_returns_a_recoverable_page(self):

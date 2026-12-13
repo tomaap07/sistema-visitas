@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django import forms
+from django.db.models import Count
 from django.utils import timezone
 
 from .models import Persona, Visita
@@ -62,14 +63,17 @@ class PersonaAdmin(admin.ModelAdmin):
     ordering = ("rut",) # Ordena por rut
     list_per_page = 25
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(visitas_total=Count("visitas"))
+
     # El RUT no cambia después de crear una persona relacionada.
     def get_readonly_fields(self, request, obj=None):
         # El RUT identifica a la persona y no debe cambiarse después de crearla.
         return ("rut",) if obj else ()
 
-    @admin.display(description="Visitas")
+    @admin.display(description="Visitas", ordering="visitas_total")
     def cantidad_visitas(self, obj):
-        return obj.visitas.count()
+        return obj.visitas_total
 
     @admin.display(description="Nombre completo")
     def nombre_completo(self, obj):

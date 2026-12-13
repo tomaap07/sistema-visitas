@@ -1,11 +1,32 @@
 {% extends 'visita/base.html' %}{% load static %}
 {% block content %}
-<section class="hero">
-  <div class="hero-copy"><p class="eyebrow"><span></span> EL LIBRO DE RECEPCIÓN</p><h1>Cada llegada<br><em>tiene una historia.</em></h1><p class="intro">Un lugar para registrar cada visita, consultar sus movimientos y recibir a quienes cruzan nuestras puertas.</p><div class="hero-actions">{% if can_register_visit %}<a class="button" href="{% url 'visita_create' %}">Registrar una visita <span>↗</span></a>{% endif %}<a class="hero-secondary" href="#registro">Explorar el registro ↓</a></div><p class="hero-note">✧ &nbsp; CONTROL DE ACCESO · HALLOW AGENDA</p></div>
-  <aside class="hero-art" aria-hidden="true"><div class="halo halo-outer"></div><div class="halo halo-inner"></div><div class="ha-gate"><i></i><i></i><i></i></div><img class="ha-hornet" src="{% static 'recursos-hollow/personajes/hornet/hornet_idle_1.png' %}" data-hornet-base="{% static 'recursos-hollow/personajes/hornet/' %}" alt=""><span>RECEPCIÓN &nbsp; · &nbsp; HALLOW AGENDA</span></aside>
+<section class="reception-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Libro de recepción</p>
+    <h1>Registro <em>de visitas</em></h1>
+    <p class="intro">Consulta ingresos, salidas y personas que siguen dentro.</p>
+    <div class="hero-actions">
+      {% if can_register_visit %}<a class="button" href="{% url 'visita_create' %}">Registrar una visita <span aria-hidden="true">↗</span></a>{% endif %}
+      <a class="button button-secondary" href="#registro">Explorar el registro <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+  <div class="scene-stage" aria-hidden="true">
+    <img class="scene-quirrel ha-reactive" src="{% static 'recursos-hollow/personajes/quirrel.webp' %}" alt="" decoding="async">
+    <img class="scene-hornet ha-hornet" src="{% static 'recursos-hollow/personajes/hornet/hornet_idle_1.png' %}" data-hornet-base="{% static 'recursos-hollow/personajes/hornet/' %}" alt="" decoding="async">
+    <img class="scene-knight ha-reactive" src="{% static 'recursos-hollow/personajes/knight.png' %}" alt="" decoding="async">
+  </div>
 </section>
 <section class="register" id="registro" aria-labelledby="register-title">
-  <div class="section-heading"><div><p class="eyebrow">✦ &nbsp; EL REGISTRO</p><h2 id="register-title">Visitas recientes</h2><p>Un vistazo a los últimos ingresos.</p></div><div class="count"><strong>{{ total_visitas }}</strong><span>VISITAS<br>REGISTRADAS</span></div></div>
+  <div class="section-heading"><h2 id="register-title">Visitas recientes</h2><div class="count"><strong>{{ total_visitas }}</strong><span>{% if query or status %}RESULTADOS{% else %}VISITAS<br>REGISTRADAS{% endif %}</span></div></div>
+  <form class="register-filter" method="get" action="{% url 'visita_list' %}#registro" aria-label="Filtrar visitas">
+    <label>Buscar<input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Nombre, RUT o motivo"></label>
+    <label>Estado<select name="estado">
+      <option value="">Todas las visitas</option>
+      <option value="dentro"{% if status == 'dentro' %} selected{% endif %}>Dentro</option>
+      <option value="cerrada"{% if status == 'cerrada' %} selected{% endif %}>Salida registrada</option>
+    </select></label>
+    <div class="register-filter-actions"><button class="button" type="submit">Filtrar</button>{% if query or status %}<a class="register-reset" href="{% url 'visita_list' %}#registro">Limpiar</a>{% endif %}</div>
+  </form>
   <div class="table-wrap register-table" role="region" aria-label="Visitas recientes" tabindex="0"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Visitante</th><th scope="col" role="columnheader">RUT</th><th scope="col" role="columnheader">Motivo</th><th scope="col" role="columnheader">Horas</th><th scope="col" role="columnheader">Estado</th><th scope="col" role="columnheader" aria-label="Detalle"></th></tr></thead><tbody role="rowgroup">
   {% for visita in object_list %}
     <tr role="row">
@@ -16,8 +37,8 @@
       <td role="cell" class="visit-state">{% if visita.esta_dentro %}<span class="badge">● Dentro</span>{% else %}<span class="badge muted">Salida registrada</span>{% endif %}</td>
       <td role="cell" class="visit-link"><a class="detail-link" href="{% url 'visita_detail' visita.pk %}">Ver ficha ↗</a></td>
     </tr>
-  {% empty %}<tr role="row"><td role="cell" colspan="6" class="empty"><span>✧</span><strong>El libro está esperando su primera historia.</strong><p>Aún no hay visitas registradas.</p>{% if can_register_visit %}<a href="{% url 'visita_create' %}">Registrar una visita →</a>{% endif %}</td></tr>{% endfor %}
+  {% empty %}<tr role="row"><td role="cell" colspan="6" class="empty">{% if query or status %}<strong>No hay visitas que coincidan.</strong>{% else %}<strong>Aún no hay visitas registradas.</strong>{% if can_register_visit %}<a href="{% url 'visita_create' %}">Registrar una visita →</a>{% endif %}{% endif %}</td></tr>{% endfor %}
   </tbody></table></div>
-  {% if page_obj.has_other_pages %}<nav class="pagination" aria-label="Paginación"><span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← Anterior</a>{% endif %}{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Siguiente →</a>{% endif %}</div></nav>{% endif %}
+  {% if page_obj.has_other_pages %}<nav class="pagination" aria-label="Paginación"><span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}#registro">← Anterior</a>{% endif %}{% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}#registro">Siguiente →</a>{% endif %}</div></nav>{% endif %}
 </section>
 {% endblock %}

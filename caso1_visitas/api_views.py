@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from .api import router
 
 
+@never_cache
 @api_view(['GET'])
 def current_user(request):
     return Response({

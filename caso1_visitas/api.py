@@ -2,6 +2,8 @@ from rest_framework import routers, viewsets
 from rest_framework.permissions import DjangoModelPermissions
 from rest_framework.exceptions import APIException
 from django.db.models.deletion import ProtectedError
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 
 from .models import Visita, Persona
 from .serializers import VisitaSerializer, PersonaSerializer
@@ -20,6 +22,7 @@ class RelatedVisitsConflict(APIException):
     default_code = 'person_has_visits'
 
 
+@method_decorator(never_cache, name='dispatch')
 class PersonaViewSet(viewsets.ModelViewSet):
     queryset = Persona.objects.order_by('apellido', 'nombre', 'rut')
     serializer_class = PersonaSerializer
@@ -31,6 +34,7 @@ class PersonaViewSet(viewsets.ModelViewSet):
         except ProtectedError:
             raise RelatedVisitsConflict()
 
+@method_decorator(never_cache, name='dispatch')
 class VisitaViewSet(viewsets.ModelViewSet):
     queryset = Visita.objects.select_related('persona').order_by('-hora_entrada', '-pk')
     serializer_class = VisitaSerializer
