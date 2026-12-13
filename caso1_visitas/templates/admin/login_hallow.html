@@ -1,0 +1,15 @@
+{% extends "admin/login.html" %}
+{% load static %}
+
+{% block content %}
+  {{ block.super }}
+  {% if evaluation_credentials %}
+    {{ evaluation_credentials|json_script:"evaluation-credentials" }}
+    <div class="submit-row">
+      <button type="button" class="button" id="evaluation-quick-login">Usar credenciales de acceso rápido</button>
+    </div>
+    <script defer src="{% static 'js/acceso-evaluacion.js' %}"></script>
+  {% elif evaluation_url %}
+    <p class="submit-row"><a href="{{ evaluation_url }}/admin/login/">Abrir administración de evaluación</a></p>
+  {% endif %}
+{% endblock %}

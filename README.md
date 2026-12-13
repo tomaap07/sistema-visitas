@@ -1,6 +1,8 @@
-# Hallow Agenda · ES03
+# Hallow Agenda · ES03 y ES04
 
 Sistema de recepción basado en el proyecto de [BenjaminLeiva14](https://github.com/BenjaminLeiva14/ti3041-p2-c3-2026p-Evaluacion3), revisión `0ae7953`, integrado con el diseño de sistema-visitas. Se conservan las vistas tradicionales y el administrador, y se completa una API DRF con un cliente independiente JWT.
+
+ES04 añade un tablero de recepción con ocupación en vivo y un gráfico interactivo para comparar entradas y cierres. Se usó IA generativa para apoyar la implementación, las pruebas y los materiales de entrega.
 
 ## Entrega
 
@@ -8,6 +10,9 @@ Sistema de recepción basado en el proyecto de [BenjaminLeiva14](https://github.
 - [Cliente web JWT](https://sistema-visitas-kohl.vercel.app/cliente/)
 - [API pública (requiere Bearer para datos)](https://sistema-visitas-kohl.vercel.app/api/)
 - [Repositorio del cliente](https://github.com/tomaap07/sistema-visitas-cliente)
+- [Entrega técnica ES04 y pruebas](docs/ES04_ENTREGA.md)
+- [Informe breve de valor](docs/ES04_VALOR.md)
+- [Administrador de evaluación con acceso rápido](https://hallow-agenda-evaluacion.vercel.app/admin/login/)
 - [Revisión completa de los 12 indicadores, endpoints y seguridad](docs/ES03_ENTREGA.md)
 - [Guion para la demostración](docs/GUION_VIDEO.md)
 

@@ -40,6 +40,10 @@ if os.getenv('VERCEL') and SECRET_KEY == 'local-development-only-change-me':
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'false' if os.getenv('VERCEL') else 'true').lower() == 'true'
+EVALUATION_MODE = os.getenv('EVALUATION_MODE', 'false').lower() == 'true'
+EVALUATION_USERNAME = os.getenv('EVALUATION_USERNAME', '')
+EVALUATION_PASSWORD = os.getenv('EVALUATION_PASSWORD', '')
+EVALUATION_URL = 'https://hallow-agenda-evaluacion.vercel.app'
 
 ALLOWED_HOSTS = [
     '.vercel.app',
@@ -118,6 +122,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'caso1_visitas.context_processors.resumen_admin',
+                'caso1_visitas.context_processors.acceso_evaluacion',
             ],
         },
     },
@@ -150,6 +155,11 @@ if database_url:
         DATABASES['default'].setdefault('OPTIONS', {})['connect_timeout'] = 5
 elif not db_host and not os.getenv('VERCEL'):
     DATABASES['default'] = {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}
+
+if EVALUATION_MODE and (
+    DATABASES['default']['NAME'] != 'hallow_evaluacion_es04' or not EVALUATION_USERNAME or not EVALUATION_PASSWORD
+):
+    raise ImproperlyConfigured('La evaluación requiere su base PostgreSQL independiente y credenciales propias.')
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators

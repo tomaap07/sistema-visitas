@@ -15,12 +15,20 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.conf import settings
+from django.http import HttpResponseForbidden
 from django.urls import include, path
 from django.views.generic import RedirectView
 
 from caso1_visitas.api import router
 from caso1_visitas.dashboard import ReceptionDashboard
 from caso1_visitas.api_views import api_auth, api_home, token_obtain, token_refresh, current_user
+
+admin.site.login_template = 'admin/login_hallow.html'
+
+
+def fixed_demo_password(request):
+    return HttpResponseForbidden('Esta instancia de evaluación usa una cuenta de demostración fija.')
 
 
 urlpatterns = [
@@ -39,3 +47,6 @@ urlpatterns = [
     path("api/token/", token_obtain, name="token_obtain_pair"),
     path("api/token/refresh/", token_refresh, name="token_refresh"),
 ]
+
+if settings.EVALUATION_MODE:
+    urlpatterns.insert(0, path('admin/password_change/', fixed_demo_password))
