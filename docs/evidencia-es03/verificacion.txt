@@ -1,0 +1,11 @@
+CORS: evaluación acepta el cliente nuevo y no autoriza un origen ajeno. Producción no habilita ese cliente.
+JWT ausente: GET /api/personas/, /api/visitas/ y /api/recepcion/ → 401.
+Producción: listado, ficha y formulario redirigen a inicio de sesión y usan no-store.
+Cliente publicado inicia sesión en la API de otro dominio. Token y renovación → 200.
+CRUD mediante la interfaz: alta, lectura y edición de persona y visita; la salida persistió.
+Solo lectura: GET de una visita → 200. PATCH y DELETE de esa visita → 403. La interfaz oculta acciones de escritura.
+DELETE de ambas entidades temporales → 204; lectura posterior → 404. Datos de prueba limpiados.
+Cliente publicado verificado en un viewport móvil de 390 px.
+Sesión web de solo lectura: el registro carga y el formulario de alta responde 403.
+Supabase: producción y evaluación, 12 tablas con RLS por base, cero permisos CRUD para anon/authenticated.
+Django: 32 pruebas automatizadas pasaron.

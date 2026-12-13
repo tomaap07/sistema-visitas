@@ -30,7 +30,7 @@ El cliente vive en `static/cliente/` y se sirve también mediante `/cliente/`. P
 
 `python manage.py test --settings=core.test_settings`
 
-La configuración aislada utiliza SQLite y crea el esquema final de los modelos; no ejecuta las migraciones PostgreSQL ni toca la base real. Se comprobaron 24 casos de JWT, permisos, CORS, CRUD, validación, administración y errores de base de datos.
+La configuración aislada utiliza SQLite y crea el esquema final de los modelos. Pasaron 32 pruebas de JWT, permisos, CORS, CRUD, validación, administración, registro privado y errores de base de datos.
 
 ## Seguridad y operación
 
@@ -38,4 +38,4 @@ La API exige JWT y permisos `view/add/change/delete` por modelo. CORS permite so
 
 Si la base no responde, la API devuelve JSON 503 y el sitio una página de reintento; no se simula un guardado exitoso ni se sustituye por una base temporal. Comprobar el registro antes de repetir una escritura que falló por red.
 
-Los requisitos no enumerados de ES01/ES02 y de seguridad de clases requieren contraste con sus instrucciones. La documentación no garantiza una nota máxima. El video debe revisarse y adjuntarse a la entrega.
+Los requisitos de ES01/ES02 y de seguridad de clases que la pauta ES03 no detalla requieren contraste con sus instrucciones. El video de demostración se adjunta a la entrega académica.

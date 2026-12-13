@@ -1,10 +1,10 @@
 # Entrega y verificación ES03
 
-Revisión del 16 de noviembre de 2026 sobre las cinco páginas de `ES03-TI3041 (1).pdf`. Esta matriz acredita lo comprobado; no asigna una nota ni sustituye la evaluación del docente.
+Verificación del 12 de diciembre de 2026 basada en la guía ES03-TI3041. Las pruebas publicadas usan registros ficticios en una base independiente.
 
 ## Arquitectura y flujo
 
-Cliente independiente HTML/JS + Bootstrap → fetch con JWT Bearer → routers y ModelViewSets de DRF → serializers y validaciones del dominio → ORM Django → PostgreSQL de Supabase. La aplicación se publica en Vercel. Las vistas tradicionales y el administrador se conservan.
+Cliente independiente HTML/JS + Bootstrap → fetch con JWT Bearer → routers y ModelViewSets de DRF → serializers y validaciones del dominio → ORM Django → PostgreSQL de Supabase. El cliente y la API de evaluación tienen despliegues distintos en Vercel. Las vistas tradicionales requieren una sesión Django y permisos.
 
 El cliente resuelve el trabajo de recepción: registrar una persona, asociar visitas, consultar el historial, corregir datos, marcar salida y eliminar registros cuando los permisos lo permiten. Se ejecuta separado con un servidor HTTP estático y no accede directamente a Supabase.
 
@@ -18,19 +18,21 @@ El cliente resuelve el trabajo de recepción: registrar una persona, asociar vis
 | SimpleJWT | Obtención, refresh, rechazo de token inválido/vencido y cuenta inactiva; cliente renueva automáticamente | El cierre local no revoca tokens ya copiados |
 | Funcionalidades de unidades previas | Se conservan vistas, formularios, validación de RUT y administración; pruebas existentes pasan | Se necesitan los criterios completos de ES01/ES02 para comprobar cobertura |
 | Seguridad mínima de clases | Permisos por modelo, CSRF en formularios Django, secretos por entorno, cookies seguras y HTTPS en Vercel, RLS en Supabase | Las medidas específicas vistas en clases no se enumeran en este PDF |
-| Políticas de acceso API | Anónimo 401; sin permiso 403; permisos `view/add/change/delete` de Django en cada modelo; controles de UI adaptados | Configurar las cuentas reales que usarán para la demostración |
-| CORS seguro | Lista explícita; preflight con Authorization y Content-Type; origen ajeno no recibe permiso | Añadir el origen exacto si el cliente se despliega en otro dominio |
-| Cliente JWT/Bearer | Cliente independiente en `static/cliente/`, ambos CRUD, búsqueda, errores, cargas y UI responsive Bootstrap | Comprobar con las credenciales de entrega en el despliegue final |
+| Políticas de acceso API | HTTP 401 sin token, HTTP 403 al escribir con la cuenta de consulta. Permisos `view/add/change/delete` por modelo y controles de interfaz adaptados | Dos cuentas de evaluación comprobadas |
+| CORS seguro | Preflight con `Authorization` y origen controlado. El nuevo cliente autorizado sólo se comunica con evaluación | Rechazo de un origen ajeno comprobado en el despliegue |
+| Cliente JWT/Bearer | Cliente independiente en `static/cliente/`, ambos CRUD, búsqueda, gestión de errores, carga y UI responsive con Bootstrap | Comprobado en escritorio y en móvil de 390 px |
 | Código y documentación | Separación de API, serializers, rutas, cliente, pruebas y configuración de ejemplo sin secretos | Mantener sincronizado el repositorio del cliente al modificar sus archivos |
-| Video explicativo | Guion en `docs/GUION_VIDEO.md`, capturas de pruebas reales | Adjuntar y revisar la demostración en video en la entrega académica |
-| URL pública y CRUD | `/cliente/`, `/api/` y `/visitas/`; CRUD completo probado localmente por API y altas/edición desde navegador | Verificación de la revisión desplegada y demostración con cuenta autorizada |
+| Video explicativo | Se grabó una demostración narrada con capturas de los sitios desplegados. Guion disponible en `docs/GUION_VIDEO.md` | Adjuntar el MP4 al enviar la entrega académica |
+| URL pública y CRUD | Cliente y API publicados en orígenes distintos. CRUD completo de personas y visitas comprobado desde el navegador | Los registros temporales fueron eliminados |
 
 ## URLs de entrega
 
 - Backend: https://github.com/tomaap07/sistema-visitas
+- Cliente externo de evaluación: https://hallow-agenda-cliente-es03.vercel.app/
+- API de evaluación: https://hallow-agenda-evaluacion.vercel.app/api/
 - Sitio: https://sistema-visitas-kohl.vercel.app/visitas/
-- Cliente publicado: https://sistema-visitas-kohl.vercel.app/cliente/
-- API: https://sistema-visitas-kohl.vercel.app/api/
+- Cliente de producción: https://sistema-visitas-cliente.vercel.app/
+- API de producción: https://sistema-visitas-kohl.vercel.app/api/
 - Cliente independiente: https://github.com/tomaap07/sistema-visitas-cliente
 
 ## Endpoints y códigos esperados
@@ -53,7 +55,9 @@ El RUT es la clave de Persona y no se modifica al editar. Los RUT duplicados o c
 
 En Administración → Usuarios/Grupos, asignar los permisos de `Recepción y visitas`. Una cuenta operadora necesita `view/add/change/delete` de Persona y Visita; una cuenta de consulta solo `view`. `is_staff` solo es necesario para acceder al administrador, no para utilizar el cliente. Un superusuario tiene todos los permisos. No se cambiaron permisos de las cuentas existentes durante las pruebas locales.
 
-La lista y ficha públicas tradicionales mantienen su comportamiento heredado y pueden mostrar datos de visitas. Para una entrega personal usar datos ficticios. La protección JWT aquí descrita se aplica a la API; no debe confundirse con un sitio privado completo.
+El listado y las fichas tradicionales requieren inicio de sesión y permisos de lectura de Persona y Visita. El formulario de alta también exige permisos para crear la visita y crear o editar la persona que vincula. La sesión web se protege con CSRF. Las peticiones de datos del cliente independiente requieren JWT.
+
+Para recrear una cuenta de consulta exclusivamente en la base de evaluación, definir `EVALUATION_USERNAME` y `EVALUATION_PASSWORD` para esa cuenta en un proceso local que apunte a la base de evaluación y ejecutar `python manage.py preparar_evaluacion --solo-lectura`. La cuenta recibe únicamente los permisos `view_persona` y `view_visita`. Las credenciales para el ejercicio se comparten en la entrega.
 
 ## Ejecutar y probar
 
@@ -65,15 +69,21 @@ La lista y ficha públicas tradicionales mantienen su comportamiento heredado y 
 6. Cliente externo: seguir `static/cliente/README.md` (puerto 5500).
 7. Pruebas aisladas: `python manage.py test --settings=core.test_settings`. SQLite crea el esquema final sin ejecutar las migraciones PostgreSQL originales.
 
-Se ejecutaron 24 pruebas automatizadas: reglas del dominio, ambos CRUD, dependencias al borrar, JWT/refresh/expiración, cuentas inactivas, permisos, CORS, administrador y caída simulada de la base. La prueba de caída escribe un error esperado en el log y finaliza correctamente.
+Pasaron 32 pruebas automatizadas de Django. Cubren reglas del dominio, ambos CRUD, dependencias al borrar, JWT, renovación y expiración, cuentas inactivas, permisos, CORS, registro privado y caída simulada de la base. La prueba de caída escribe un error esperado en el log.
 
-En navegador se comprobó: autenticación, alta de persona, alta y edición de visita, rechazo visible de salida inválida y consumo desde puerto 5500 hacia API en 8766. En un entorno de demostración con access de 5 segundos, dos solicitudes recibieron 401, se emitió un único refresh y ambas se recuperaron con 200. La configuración real usa access de 10 minutos y refresh de 8 horas.
+En los dos sitios publicados se comprobó el inicio de sesión, renovación de JWT, CRUD de persona y visita y rechazo de escritura para la cuenta de solo lectura. También se probó el preflight desde el dominio autorizado y desde un origen ajeno, además del listado, ficha y alta privados de producción. La configuración usa acceso de 10 minutos y renovación de 8 horas.
+
+- [Comprobaciones reproducibles con curl](ES03_HTTP.md)
+- [Registro de la ejecución](evidencia-es03/verificacion.txt)
+- [Cliente independiente](evidencia-es03/01-cliente.webp)
+- [Detalle de la visita creada desde el cliente](evidencia-es03/03-visita.webp)
+- [Cuenta de consulta](evidencia-es03/05-solo-lectura.webp)
+- [Cliente móvil](evidencia-es03/07-movil.webp)
+- [Inicio de sesión del registro de producción](evidencia-es03/08-registro-privado.webp)
 
 ## Supabase
 
-Proyecto existente `tomemoslapala`, comprobado activo. Se preservaron datos y esquema del dominio. El 16-11-2026 se aplicó `secure_django_data_api`: RLS en las 13 tablas Django/dominio y revocación de accesos `anon`/`authenticated` de Supabase. El rol PostgreSQL del backend conserva acceso. Script reproducible: `ops/secure_django_tables.sql`.
-
-Verificación posterior: 0 tablas del alcance sin RLS y 0 con SELECT para esos roles públicos; sitio y login siguieron respondiendo 200. El asesor dejó únicamente avisos informativos “RLS sin políticas”: es intencional, porque las tablas no se consumen mediante PostgREST, sino mediante Django. No añadir políticas públicas para silenciar esos avisos. [Referencia del asesor](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
+El 12-12-2026 se aplicó `ops/secure_django_tables.sql` a la base de producción y a la de evaluación. Se comprobaron 12 tablas Django y de visitas con RLS habilitado en cada base y cero permisos de consulta o escritura para los roles Supabase `anon` y `authenticated`. El rol PostgreSQL usado por el backend pudo consultar las visitas en ambos entornos.
 
 ## Referencias técnicas
 
