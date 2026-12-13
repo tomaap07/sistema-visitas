@@ -21,11 +21,9 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 from caso1_visitas.api import router
+from caso1_visitas.access import ReceptionLogin, reception_client, reception_session
 from caso1_visitas.dashboard import ReceptionDashboard
 from caso1_visitas.api_views import api_auth, api_home, token_obtain, token_refresh, current_user
-
-admin.site.login_template = 'admin/login_hallow.html'
-
 
 def fixed_demo_password(request):
     return HttpResponseForbidden('Esta instancia de evaluación usa una cuenta de demostración fija.')
@@ -33,8 +31,10 @@ def fixed_demo_password(request):
 
 urlpatterns = [
     path('', RedirectView.as_view(pattern_name='visita_list', permanent=False)),
+    path('admin/login/', ReceptionLogin.as_view(admin_entry=True, next_page='admin:index')),
     path('admin/', admin.site.urls),
-    path('cliente/', RedirectView.as_view(url='/static/cliente/index.html', permanent=False), name='cliente_web'),
+    path('cliente/', reception_client, name='cliente_web'),
+    path('cliente/sesion/', reception_session, name='cliente_session'),
     path('', include('caso1_visitas.urls')),
     path("api/auth/", api_auth, name="api_auth"),
     path("api/auth/", include("rest_framework.urls")),

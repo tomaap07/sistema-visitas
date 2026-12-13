@@ -106,7 +106,7 @@ class ApiReceptionTests(TestCase):
         self.assertNotIn('Access-Control-Allow-Origin',denied)
 
     def test_client_entry_and_api_root(self):
-        self.assertRedirects(self.client.get('/cliente/'),'/static/cliente/index.html',fetch_redirect_response=False)
+        self.assertRedirects(self.client.get('/cliente/'),'/visitas/acceso/?next=/cliente/')
         data=self.api.get('/api/',HTTP_ACCEPT='application/json').data
         self.assertIn('personas',data);self.assertIn('visitas',data)
 

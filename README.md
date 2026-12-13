@@ -26,6 +26,8 @@ Revisar y respaldar la base de destino antes de `python manage.py migrate`. Las 
 
 El cliente vive en `static/cliente/` y se sirve también mediante `/cliente/`. Para ejecutarlo en otro origen: `python -m http.server 5500 --bind 127.0.0.1 --directory static/cliente`, configurar `apiBase` en `static/cliente/config.js` y abrir http://127.0.0.1:5500/ . Más instrucciones en [README del cliente](static/cliente/README.md).
 
+Dentro del sitio, el registro, el panel y la administración comparten la sesión Django. Los usuarios autorizados para administración pueden entrar desde el panel. El panel solicita a `POST /cliente/sesion/` un JWT de acceso mediante la sesión y un token CSRF. El cliente publicado en otro origen sigue iniciando sesión mediante `/api/token/`.
+
 ## Pruebas
 
 `python manage.py test --settings=core.test_settings`

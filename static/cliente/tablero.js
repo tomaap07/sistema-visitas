@@ -25,7 +25,9 @@
     function selectDate(row) {
       selected = row.date;
       const day = fullDate.format(new Date(row.date));
-      detail.textContent = `${day} · ${row.entries} entradas · ${row.closed} cerradas`;
+      const entries = row.entries === 1 ? 'entrada' : 'entradas';
+      const closed = row.closed === 1 ? 'cerrada' : 'cerradas';
+      detail.textContent = `${day} · ${row.entries} ${entries} · ${row.closed} ${closed}`;
       for (const button of chart.querySelectorAll('button')) {
         button.setAttribute('aria-pressed', String(button.dataset.date === selected));
       }
@@ -36,6 +38,7 @@
       const focusedDate = chart.contains(document.activeElement) ? document.activeElement.dataset.date : null;
       const max = Math.max(1, ...data.daily.map(row => row[key]));
       chart.style.setProperty('--days', data.daily.length);
+      chart.dataset.days = data.daily.length;
       chart.dataset.metric = key;
       const bars = data.daily.map(row => {
         const date = new Date(row.date);

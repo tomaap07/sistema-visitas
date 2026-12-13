@@ -9,8 +9,8 @@
   <link rel="icon" type="image/svg+xml" href="{% static 'recursos-hollow/favicon.svg' %}">
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
   <link rel="stylesheet" href="{% static 'css/api.css' %}">
-  <link rel="stylesheet" href="{% static 'css/ambiente-v2.css' %}?v=20261212">
-  <link rel="stylesheet" href="{% static 'css/visitas-v2.css' %}">
+  <link rel="stylesheet" href="{% static 'css/ambiente-v2.css' %}?v=20261213">
+  <link rel="stylesheet" href="{% static 'css/visitas-v2.css' %}?v=20261213">
   <script defer src="{% static 'js/escenario.js' %}?v=20261116"></script><script defer src="{% static 'js/companeros.js' %}?v=20261116" data-assets="{% static 'recursos-hollow/personajes/' %}"></script>
 <script defer src="{% static 'js/criaturas.js' %}?v=20261212" data-assets="{% static 'recursos-hollow/personajes/' %}"></script>
   <script defer src="{% static 'js/hornet.js' %}?v=20261116"></script>
@@ -20,22 +20,26 @@
   <a class="ha-skip" href="#contenido">Saltar al contenido</a>
   <header class="header"><div class="shell header-inner">
     <a class="brand" href="{% url 'visita_list' %}" aria-label="Hallow Agenda, inicio"><img class="ha-brand-hornet" src="{% static 'recursos-hollow/personajes/hornet/hornet_idle_1.png' %}" alt="" width="40" height="48"><span><span class="brand-name">Hallow Agenda</span><small>LIBRO DE VISITAS</small></span></a>
-    <nav aria-label="Navegación principal">
-      <a href="{% url 'visita_list' %}">El registro</a><a href="{% url 'cliente_web' %}">Panel en vivo</a><a href="{% url 'api_home' %}">API</a><a href="/admin/">Administración</a>
+    <nav class="site-navigation" aria-label="Navegación principal">
+      <div class="site-pages">
+        <a href="{% url 'visita_list' %}">Registro</a>
+        <a href="{% url 'cliente_web' %}">Panel en vivo</a>
+        {% if not user.is_authenticated or user.is_staff %}<a href="{% url 'admin:index' %}">Administración</a>{% endif %}
+      </div>
+      {% if user.is_authenticated %}<div class="site-actions">
       {% if perms.caso1_visitas.view_visita and perms.caso1_visitas.view_persona and perms.caso1_visitas.add_visita and perms.caso1_visitas.add_persona and perms.caso1_visitas.change_persona %}
         <a class="button button-small" href="{% url 'visita_create' %}">Registrar visita <span>↗</span></a>
       {% endif %}
-      {% if user.is_authenticated %}
         <form method="post" action="{% url 'visita_logout' %}">
           {% csrf_token %}
           <button class="button button-small" type="submit">Cerrar sesión</button>
         </form>
-      {% endif %}
+      </div>{% endif %}
     </nav>
   </div></header>
   <main class="shell main" id="contenido" tabindex="-1">
     {% if messages %}{% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}{% endif %}
     {% block content %}{% endblock %}
   </main>
-  <footer class="shell footer"><span>✧ &nbsp; HALLOW AGENDA</span><span>Un registro entre reinos</span></footer>
+  <footer class="shell footer"><span>✧ &nbsp; HALLOW AGENDA</span><a href="{% url 'api_home' %}">Documentación de la API</a></footer>
 </body></html>

@@ -6,10 +6,17 @@
 </section>
 <section class="register" id="registro" aria-labelledby="register-title">
   <div class="section-heading"><div><p class="eyebrow">✦ &nbsp; EL REGISTRO</p><h2 id="register-title">Visitas recientes</h2><p>Un vistazo a los últimos ingresos.</p></div><div class="count"><strong>{{ total_visitas }}</strong><span>VISITAS<br>REGISTRADAS</span></div></div>
-  <div class="table-wrap" role="region" aria-label="Visitas recientes; desplázate horizontalmente para ver todas las columnas" tabindex="0"><table><thead><tr><th>Visitante</th><th>RUT</th><th>Motivo</th><th>Entrada</th><th>Estado</th><th aria-label="Detalle"></th></tr></thead><tbody>
+  <div class="table-wrap register-table" role="region" aria-label="Visitas recientes" tabindex="0"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Visitante</th><th scope="col" role="columnheader">RUT</th><th scope="col" role="columnheader">Motivo</th><th scope="col" role="columnheader">Horas</th><th scope="col" role="columnheader">Estado</th><th scope="col" role="columnheader" aria-label="Detalle"></th></tr></thead><tbody role="rowgroup">
   {% for visita in object_list %}
-    <tr><td><strong>{{ visita.persona.nombre }} {{ visita.persona.apellido }}</strong></td><td>{{ visita.rut }}</td><td>{{ visita.motivo_visita }}</td><td>Entrada: {{ visita.hora_entrada|date:"d/m/Y H:i" }}<br>Fecha: {{ visita.fecha|date:"d/m/Y" }}{% if visita.hora_salida %}<br>Salida: {{ visita.hora_salida|date:"d/m/Y H:i" }}{% endif %}</td><td>{% if visita.esta_dentro %}<span class="badge">● Dentro</span>{% else %}<span class="badge muted">Salida registrada</span>{% endif %}</td><td><a class="detail-link" href="{% url 'visita_detail' visita.pk %}">Ver ficha ↗</a></td></tr>
-  {% empty %}<tr><td colspan="6" class="empty"><span>✧</span><strong>El libro está esperando su primera historia.</strong><p>Aún no hay visitas registradas.</p>{% if can_register_visit %}<a href="{% url 'visita_create' %}">Registrar una visita →</a>{% endif %}</td></tr>{% endfor %}
+    <tr role="row">
+      <td role="cell" class="visit-name"><strong>{{ visita.persona.nombre }} {{ visita.persona.apellido }}</strong></td>
+      <td role="cell"><span class="mobile-cell-label" aria-hidden="true">RUT</span>{{ visita.rut }}</td>
+      <td role="cell"><span class="mobile-cell-label" aria-hidden="true">Motivo</span>{{ visita.motivo_visita }}</td>
+      <td role="cell">Entrada: {{ visita.hora_entrada|date:"d/m/Y H:i" }}<br>Fecha: {{ visita.fecha|date:"d/m/Y" }}{% if visita.hora_salida %}<br>Salida: {{ visita.hora_salida|date:"d/m/Y H:i" }}{% endif %}</td>
+      <td role="cell" class="visit-state">{% if visita.esta_dentro %}<span class="badge">● Dentro</span>{% else %}<span class="badge muted">Salida registrada</span>{% endif %}</td>
+      <td role="cell" class="visit-link"><a class="detail-link" href="{% url 'visita_detail' visita.pk %}">Ver ficha ↗</a></td>
+    </tr>
+  {% empty %}<tr role="row"><td role="cell" colspan="6" class="empty"><span>✧</span><strong>El libro está esperando su primera historia.</strong><p>Aún no hay visitas registradas.</p>{% if can_register_visit %}<a href="{% url 'visita_create' %}">Registrar una visita →</a>{% endif %}</td></tr>{% endfor %}
   </tbody></table></div>
   {% if page_obj.has_other_pages %}<nav class="pagination" aria-label="Paginación"><span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← Anterior</a>{% endif %}{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Siguiente →</a>{% endif %}</div></nav>{% endif %}
 </section>

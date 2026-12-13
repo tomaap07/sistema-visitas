@@ -20,3 +20,58 @@ nav>a{color:#d6d4d7;font-size:12px}nav>a:hover{color:white}
 @media(max-width:900px){.hero{grid-template-columns:1fr .7fr;gap:10px}.hero-art{transform:scale(.8)}.form-layout,.detail-layout{gap:35px}}
 @media(max-width:700px){.shell{width:calc(100% - 36px)}.header-inner{height:auto;min-height:86px;padding:15px 0;align-items:center;gap:15px}.header nav{width:100%;justify-content:space-between;gap:10px;flex-wrap:wrap}.header nav a{font-size:11px}.button-small{min-height:42px}.hero{grid-template-columns:1fr;gap:5px;min-height:auto;padding:60px 0 35px}.hero h1{font-size:clamp(40px,10vw,62px)}.hero-art{height:230px;transform:scale(.67);margin:-10px 0 -35px}.hero-note{margin-top:30px}.register{padding:50px 0 70px}.section-heading{align-items:flex-start}.section-heading h2{font-size:27px}.form-layout,.detail-layout{grid-template-columns:1fr;gap:25px;padding:35px 0 80px}.form-steps{grid-template-columns:repeat(3,1fr);font-size:9px;gap:6px}.form-intro .ornament{display:none}.fields{grid-template-columns:1fr}.field:nth-child(n){grid-column:auto}.hero-secondary{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.button,.api-card{transition:none}}
+
+.header-inner { height: auto; min-height: 86px; padding-block: 12px; }
+.site-navigation, .site-pages, .site-actions { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+.site-pages a, .site-actions .button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 8px 11px; color: #edf1f4;
+}
+.site-pages a:hover, .site-pages a:focus-visible { background: #233845; color: white; }
+.site-actions form { margin: 0; }
+.site-actions button { background: #21343f; border-color: #657987; }
+.access-layout .form-intro { padding-top: 0; }
+.access-form .fields { grid-template-columns: 1fr; margin-top: 0; }
+.access-form .form-actions { margin: 0; padding-top: 18px; }
+.access-form .button { width: 100%; }
+.evaluation-access { display: grid; gap: 10px; margin-top: 16px; }
+.evaluation-access p { margin: 0; color: #bfcdd2; }
+.evaluation-access .button-secondary { justify-content: center; text-align: center; background: #213b4a; border-color: #718c98; }
+.mobile-cell-label { display: none; }
+
+@media (max-width: 760px) {
+  .shell { width: calc(100% - 28px); }
+  .header-inner { gap: 8px; padding-block: 12px; }
+  .header .site-navigation { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; width: 100%; gap: 7px; }
+  .site-pages, .site-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
+  .site-pages a { padding-inline: 4px; text-align: center; font-size: .8rem; }
+  .site-actions .button { width: 100%; text-align: center; }
+  .form-layout, .detail-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block: 24px 54px; }
+  .form-intro h1, .detail-heading h1 { font-size: clamp(31px, 8vw, 44px); }
+  .form-intro .intro { margin: 15px 0 0; }
+  .panel { padding: 20px; }
+  .field-input, .api-form .field input:not([type=hidden]) { min-width: 0; font-size: 16px; }
+  .form-actions { flex-wrap: wrap; gap: 12px; }
+  .hero { padding: 30px 0 20px; min-height: auto; }
+  .hero-art { height: 185px; margin: -10px 0 -20px; }
+  .hero-actions { flex-wrap: wrap; gap: 12px; }
+  .hero-note { margin-top: 18px; }
+  .register { padding: 30px 0 45px; }
+  .register-table { overflow: visible; border: 0; }
+  .register-table table, .register-table tbody { display: block; min-width: 0; width: 100%; }
+  .register-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .register-table tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px;
+    margin-bottom: 12px; padding: 16px; background: #11232e;
+    border: 1px solid #4e6570; border-radius: 10px;
+  }
+  .register-table tbody td { grid-column: 1 / -1; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .register-table .visit-name { grid-column: 1; }
+  .register-table .visit-state { grid-column: 2; grid-row: 1; align-self: start; }
+  .register-table .visit-link a { display: inline-flex; align-items: center; min-height: 44px; }
+  .register-table .mobile-cell-label { display: inline; margin-right: 8px; color: #bfd0d8; font-size: .8rem; }
+  .register-table .empty { padding: 12px; }
+  .detail-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .detail-grid > div, .reason { overflow-wrap: anywhere; }
+  .footer { gap: 12px; padding-bottom: 72px; }
+}

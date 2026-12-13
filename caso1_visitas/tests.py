@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from django.test import TestCase
+from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 from django.urls import reverse
 from django.db import OperationalError
@@ -190,3 +190,43 @@ class PermisosRegistroTests(TestCase):
         self.client.force_login(user)
         self.assertEqual(self.client.get(reverse('visita_list')).status_code, 403)
         self.assertEqual(self.client.get(reverse('visita_detail', args=[1])).status_code, 403)
+
+
+class ReceptionAccessTests(TestCase):
+    def test_session_panel_requires_login_and_csrf_and_accepts_bearer_api(self):
+        client = Client(enforce_csrf_checks=True)
+        panel_url = reverse('cliente_web')
+        token_url = reverse('cliente_session')
+        self.assertRedirects(client.get(panel_url), '/visitas/acceso/?next=/cliente/')
+        user = get_user_model().objects.create_user(username='consulta')
+        client.force_login(user)
+        self.assertRedirects(client.get(panel_url), '/static/cliente/index.html', fetch_redirect_response=False)
+        csrf = client.cookies['csrftoken'].value
+        self.assertEqual(client.post(token_url).status_code, 403)
+        self.assertEqual(client.get(token_url).status_code, 405)
+        response = client.post(token_url, HTTP_X_CSRFTOKEN=csrf)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('no-store', response['Cache-Control'])
+        self.assertNotIn('refresh', response.json())
+        identity = client.get('/api/me/', HTTP_AUTHORIZATION='Bearer ' + response.json()['access'])
+        self.assertEqual(identity.json()['username'], 'consulta')
+        client.post(reverse('visita_logout'), HTTP_X_CSRFTOKEN=csrf)
+        self.assertEqual(client.post(token_url, HTTP_X_CSRFTOKEN=csrf).status_code, 401)
+
+    def test_demo_shortcut_from_production_uses_only_the_evaluation_origin(self):
+        url = reverse('visita_login') + '?next=/cliente/'
+        response = self.client.get(url)
+        self.assertContains(response, 'Usar credenciales de acceso rápido')
+        self.assertNotContains(response, 'evaluation-credentials')
+        response = self.client.post(url, {'username': 'Tomas', 'password': 'ejemplo', 'next': '/cliente/'})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, 'https://hallow-agenda-evaluacion.vercel.app/visitas/acceso/?acceso=rapido&next=%2Fcliente%2F')
+
+    @override_settings(EVALUATION_MODE=True, EVALUATION_USERNAME='Tomas', EVALUATION_PASSWORD='Demo')
+    def test_demo_login_unified_but_admin_still_requires_staff(self):
+        get_user_model().objects.create_user(username='consulta', password='Prueba123!')
+        login_url = reverse('admin:login')
+        self.assertContains(self.client.get(login_url), 'evaluation-credentials')
+        response = self.client.post(login_url, {'username': 'consulta', 'password': 'Prueba123!', 'next': '/admin/'})
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('_auth_user_id', self.client.session)

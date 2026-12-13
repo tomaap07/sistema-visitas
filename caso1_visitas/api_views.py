@@ -12,6 +12,7 @@ from .api import router
 def current_user(request):
     return Response({
         'username': request.user.get_username(),
+        'is_staff': request.user.is_staff,
         'permissions': {
             model: {action: request.user.has_perm(f'caso1_visitas.{action}_{model}')
                     for action in ('view', 'add', 'change', 'delete')}

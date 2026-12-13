@@ -27,6 +27,14 @@ html[data-effects="reduced"] .ha-dust,html[data-effects="reduced"] .ha-cave--nea
 .ha-player__volume{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:center;color:#c7d7dc}.ha-player input[type=range]{width:100%;accent-color:#c07a82}.ha-player details{margin-top:12px;border-top:1px solid #415660;padding-top:9px}.ha-player summary{cursor:pointer;color:#d9e6e9}.ha-player__settings{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-top:10px;color:#c6d4d9}.ha-player select{max-width:125px;background:#192d39;color:#edf6f7;border:1px solid #5f7782;padding:5px}.ha-player__pending{margin:10px 0 0;font-size:10px;color:#b4c3c9;line-height:1.5}
 @media(max-width:600px){.ha-player{right:10px;bottom:10px;width:min(290px,calc(100vw - 20px))}.ha-player__panel{max-height:min(60vh,420px);overflow:auto}}
 
+@media (max-width: 600px) {
+  .ha-player { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: min(200px, calc(100vw - 24px)); }
+  .ha-player:has(.ha-player__toggle[aria-expanded="true"]) { width: min(320px, calc(100vw - 24px)); }
+  .ha-player__toggle { min-height: 44px; padding: 8px 11px; }
+  .ha-player button:not(.ha-player__toggle) { min-height: 44px; min-width: 44px; }
+  .ha-player select { min-height: 44px; font-size: 16px; }
+}
+
 /* Escenarios originales, alojados localmente; la capa oscura conserva contraste. */
 .ha-game-bg{position:absolute;inset:-6%;background:center/cover no-repeat url('../recursos-hollow/escenarios/pharloom.webp');transform:translate3d(var(--pointer-x,0px),calc(var(--scroll-far,0px) + var(--pointer-y,0px)),0);transition:transform .7s ease-out;animation:ha-scene-breathe 24s ease-in-out infinite alternate}
 body.ha-admin .ha-game-bg{background-image:url('../recursos-hollow/escenarios/hallownest.webp')}

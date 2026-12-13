@@ -61,3 +61,15 @@ body.login .submit-row input{width:100%;min-height:46px;background:#a64650;borde
 .admin-app-page__hero span,.admin-app-page__intro p,.admin-app-page__card-content p{color:#c2d2d7!important}.admin-app-page__actions a{color:#f5f8f8!important}.admin-app-page__actions a.secondary{background:#293f4b!important;color:#e4eff1!important}
 @media(max-width:760px){body #header{padding:18px 20px;flex-wrap:nowrap}body #user-tools{margin-left:0}.ha-admin-nav{flex:0 0 auto;width:100%;box-sizing:border-box;gap:16px;overflow-x:auto}.ha-admin-nav a{white-space:nowrap}.ha-admin-hero__mark{display:none}.ha-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ha-heading>span{display:none}.ha-module__row{flex-wrap:wrap}body.login #content{padding:22px}}
 @media(max-width:420px){.ha-stats{grid-template-columns:1fr 1fr}.ha-stat{padding:15px}.ha-stat strong{font-size:28px}}
+
+@media (max-width: 760px) {
+  body #header { flex-wrap: wrap; gap: 8px; padding: 12px 14px; }
+  body #branding { min-width: 0; }
+  body #user-tools { white-space: normal; text-align: left; }
+  body #content { padding: 16px 14px 74px; }
+  body .breadcrumbs { white-space: normal; overflow-wrap: anywhere; }
+  .ha-admin-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); flex: 0 0 100%; gap: 5px; overflow: visible; }
+  .ha-admin-nav a { display: grid; place-items: center; min-height: 44px; padding: 4px; text-align: center; white-space: normal; }
+  body .aligned input:not([type="checkbox"]):not([type="radio"]), body .aligned select, body .aligned textarea { max-width: 100%; font-size: 16px; }
+  body .submit-row input, body .submit-row a.deletelink { min-height: 44px; }
+}

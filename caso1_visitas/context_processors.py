@@ -1,5 +1,4 @@
 """Small, permission-aware summary for the administration landing page."""
-from django.conf import settings
 from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils import timezone
@@ -25,14 +24,3 @@ def resumen_admin(request):
     if request.user.has_perm('caso1_visitas.view_persona') or request.user.has_perm('caso1_visitas.change_persona'):
         summary['personas'] = Persona.objects.count()
     return {'resumen_admin': summary}
-
-
-def acceso_evaluacion(request):
-    if request.path != reverse('admin:login'):
-        return {}
-    if settings.EVALUATION_MODE:
-        return {'evaluation_credentials': {
-            'username': settings.EVALUATION_USERNAME,
-            'password': settings.EVALUATION_PASSWORD,
-        }}
-    return {'evaluation_url': settings.EVALUATION_URL}

@@ -3,8 +3,11 @@
   const $ = id => document.getElementById(id);
   const embedded = location.pathname.startsWith('/static/cliente/');
   const base = (embedded ? location.origin : window.HALLOW_CONFIG.apiBase).replace(/\/$/, '');
+  const sessionLogin = '/visitas/acceso/?next=/cliente/';
+  const productionClient = !embedded && base === 'https://sistema-visitas-kohl.vercel.app';
   document.querySelector('[data-site-link]').href = base + '/visitas/';
   $('evaluation-note').hidden = embedded || !window.HALLOW_CONFIG.evaluation;
+  $('evaluation-alternative').hidden = !productionClient;
   let access = null, refresh = null, refreshing = null, version = 0;
   let resource = 'personas', records = {personas:[],visitas:[]}, permissions = {}, editing = null, deleting = null;
   let loading = false, writing = false;
@@ -16,11 +19,36 @@
   const reset = () => {
     dashboard.stop();
     version++; access = refresh = refreshing = null; permissions = {}; records = {personas:[],visitas:[]};
-    $('workspace').hidden = $('logout').hidden = true; $('login-panel').hidden = false; $('identity').textContent = '';
+    loading = false;
+    $('workspace').hidden = $('logout').hidden = $('site-navigation').hidden = true;
+    $('login-panel').hidden = embedded; $('identity').textContent = '';
     $('table-body').replaceChildren(); $('fields').replaceChildren(); $('editor').close(); $('delete-dialog').close();
     $('password').value = ''; editing = deleting = null;
   };
   const explain = data => typeof data === 'string' ? data : Object.entries(data || {}).map(([key,value]) => key === 'detail' ? String(value) : key + ': ' + (Array.isArray(value) ? value.join(' ') : String(value))).join('\n');
+  const csrfToken = () => document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/)?.[1] || '';
+  async function sameSitePost(path) {
+    const response = await fetch(path, {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: {'X-CSRFToken': csrfToken(), Accept: 'application/json'},
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      const error = new Error(response.status === 401 ? 'La sesión venció.' : 'No se pudo completar la solicitud.');
+      error.status = response.status;
+      throw error;
+    }
+    return response;
+  }
+  async function obtainSessionAccess() {
+    try {
+      const response = await sameSitePost('/cliente/sesion/');
+      return await response.json();
+    } catch (error) {
+      if (error.status === 401) location.replace(sessionLogin);
+      throw error;
+    }
+  }
   async function request(path, {method = 'GET', data, authenticated = true, retry = true, signal} = {}) {
     const current = version;
     let response;
@@ -29,9 +57,20 @@
       response = await fetch(base + path, {method, credentials:'omit', cache:'no-store', headers:{Accept:'application/json', ...(data ? {'Content-Type':'application/json'} : {}), ...(authenticated && access ? {Authorization:'Bearer ' + access} : {})}, body:data ? JSON.stringify(data) : undefined, signal:signal ? AbortSignal.any([signal, timeout]) : timeout});
     } catch (_) { throw new Error('No se pudo conectar. Revisa la conexión y actualiza el registro antes de repetir una operación.'); }
     if (current !== version) throw new Error('La sesión cambió. Vuelve a iniciar sesión.');
-    if (response.status === 401 && authenticated && refresh && retry) {
-      if (!refreshing) refreshing = request('/api/token/refresh/', {method:'POST',data:{refresh},authenticated:false,retry:false}).then(tokens => {access = tokens.access;}).finally(() => {refreshing = null;});
-      try {await refreshing;} catch (_) {reset(); throw new Error('La sesión venció. Inicia sesión nuevamente.');}
+    if (response.status === 401 && authenticated && (refresh || embedded) && retry) {
+      if (!refreshing) {
+        const rotation = embedded ? obtainSessionAccess() : request('/api/token/refresh/', {method:'POST',data:{refresh},authenticated:false,retry:false});
+        refreshing = rotation.then(tokens => {
+          if (current === version) access = tokens.access;
+        }).finally(() => {
+          if (current === version) refreshing = null;
+        });
+      }
+      try {await refreshing;} catch (error) {
+        if (current === version && (!embedded || error.status === 401)) reset();
+        throw error;
+      }
+      if (current !== version) throw new Error('La sesión cambió. Vuelve a iniciar sesión.');
       return request(path, {method,data,authenticated,retry:false,signal});
     }
     const payload = response.status === 204 ? null : await response.json().catch(() => ({detail:'El servidor no pudo procesar la solicitud.'}));
@@ -59,15 +98,27 @@
     }
     const headings=resource === 'personas' ? ['RUT','Nombre','Apellido','Acciones'] : ['Persona','Motivo','Fecha','Entrada','Salida','Acciones'];
     const tr=document.createElement('tr');
-    headings.forEach(text => {const th=document.createElement('th');th.scope='col';th.textContent=text;tr.append(th);});
+    tr.setAttribute('role','row');
+    headings.forEach(text => {const th=document.createElement('th');th.scope='col';th.setAttribute('role','columnheader');th.textContent=text;tr.append(th);});
     $('table-head').replaceChildren(tr); $('table-body').replaceChildren();
     const query=$('search').value.trim().toLocaleLowerCase('es');
     const rows=records[resource].filter(row => (Object.values(row).join(' ')+' '+personName(row.persona)).toLocaleLowerCase('es').includes(query));
     for (const row of rows) {
       const tr=document.createElement('tr');
+      tr.setAttribute('role','row');
       const values=resource === 'personas' ? [row.rut,row.nombre,row.apellido] : [personName(row.persona),row.motivo_visita,row.fecha,dateTime(row.hora_entrada),dateTime(row.hora_salida)];
-      values.forEach(value => {const td=document.createElement('td');td.textContent=value;tr.append(td);});
+      values.forEach((value,index) => {
+        const td=document.createElement('td');
+        const label=document.createElement('span');
+        label.className='mobile-cell-label';
+        label.setAttribute('aria-hidden','true');
+        label.textContent=headings[index];
+        td.setAttribute('role','cell');
+        td.append(label,document.createTextNode(value ?? ''));
+        tr.append(td);
+      });
       const td=document.createElement('td'), actions=document.createElement('div'); actions.className='actions';
+      td.className='table-actions';td.setAttribute('role','cell');
       actions.append(button('Ver',()=>openRecord(row,true)));
       if(allowed('change')) actions.append(button('Editar',()=>openRecord(row)));
       if(allowed('delete')) actions.append(button('Eliminar',()=>askDelete(row),'outline-danger'));
@@ -75,6 +126,7 @@
     }
     if (!rows.length) {
       const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=headings.length;td.className='p-4';
+      tr.setAttribute('role','row');td.setAttribute('role','cell');
       td.textContent=allowed('view') ? 'No hay registros para mostrar.' : 'Tu cuenta no tiene permiso para consultar este recurso.';
       tr.append(td);$('table-body').append(tr);
     }
@@ -90,22 +142,67 @@
       }));
       if(current!==version) return;
       records=Object.fromEntries(entries);render();
-    } catch(error) {notice(error.message,'danger');}
-    finally {loading=false;$('loader').hidden=true;$('refresh').disabled=false;$('workspace').removeAttribute('aria-busy');}
+    } catch(error) {if (current === version) notice(error.message,'danger');}
+    finally {
+      if (current === version) {
+        loading=false;$('loader').hidden=true;$('refresh').disabled=false;$('workspace').removeAttribute('aria-busy');
+      }
+    }
+  }
+  async function openWorkspace(tokens) {
+    access=tokens.access;refresh=tokens.refresh ?? null;$('password').value='';
+    const me=await request('/api/me/');permissions=me.permissions;$('identity').textContent=me.username;
+    $('login-panel').hidden=$('session-panel').hidden=true;
+    $('workspace').hidden=$('logout').hidden=false;
+    $('site-navigation').hidden=!embedded;
+    $('site-admin').hidden=!me.is_staff;
+    if (permissions.visita?.view) dashboard.start();
+    await load();
+  }
+  async function loadSiteSession() {
+    $('session-panel').hidden=false;
+    $('session-retry').hidden=true;
+    $('session-status').textContent='Abriendo tu sesión…';
+    try {
+      await openWorkspace(await obtainSessionAccess());
+    } catch(error) {
+      if (error.status === 401) return;
+      reset();
+      $('session-retry').hidden=false;
+      $('session-status').textContent='No se pudo abrir el panel. Puedes reintentar.';
+    }
   }
   $('login-form').addEventListener('submit',async event => {
     event.preventDefault();const submit=event.submitter;submit.disabled=true;submit.textContent='Ingresando…';notice('');
+    const username=$('username').value.trim();
     try {
-      const tokens=await request('/api/token/',{method:'POST',data:{username:$('username').value.trim(),password:$('password').value},authenticated:false});
-      access=tokens.access;refresh=tokens.refresh;$('password').value='';
-      const me=await request('/api/me/');permissions=me.permissions;$('identity').textContent=me.username;
-      $('login-panel').hidden=true;$('workspace').hidden=$('logout').hidden=false;
-      if (permissions.visita?.view) dashboard.start();
-      await load();
-    } catch(error) {reset();notice(error.message,'danger');}
+      const tokens=await request('/api/token/',{method:'POST',data:{username,password:$('password').value},authenticated:false});
+      await openWorkspace(tokens);
+    } catch(error) {
+      if (productionClient && username === 'Tomas' && error.status === 401) {
+        location.assign($('evaluation-alternative').href);
+        return;
+      }
+      reset();notice(error.message,'danger');
+    }
     finally {submit.disabled=false;submit.textContent='Iniciar sesión';}
   });
-  $('logout').addEventListener('click',()=>{reset();notice('Sesión cerrada en este cliente.');});
+  $('logout').addEventListener('click',async ()=>{
+    if (embedded) {
+      $('logout').disabled=true;
+      try {
+        await sameSitePost('/visitas/salir/');
+        reset();
+        location.replace(sessionLogin);
+      } catch (_) {
+        $('logout').disabled=false;
+        notice('No se pudo cerrar la sesión. Inténtalo de nuevo.','danger');
+      }
+      return;
+    }
+    reset();notice('Sesión cerrada en este cliente.');
+  });
+  $('session-retry').addEventListener('click',loadSiteSession);
   $('refresh').addEventListener('click',()=>{notice('');load();});
   $('search').addEventListener('input',render);
   document.querySelectorAll('[data-resource]').forEach(b=>b.addEventListener('click',()=>{resource=b.dataset.resource;$('search').value='';render();}));
@@ -161,4 +258,11 @@
     catch(error){$('delete-dialog').close();notice(error.message,'danger');}
     finally{writing=false;$('delete-confirm').disabled=$('delete-cancel').disabled=false;}
   });
+  if (embedded) {
+    if (csrfToken()) loadSiteSession();
+    else location.replace('/cliente/');
+    window.addEventListener('pageshow',event=>{if(event.persisted) location.reload();});
+  } else {
+    $('login-panel').hidden=false;
+  }
 })();

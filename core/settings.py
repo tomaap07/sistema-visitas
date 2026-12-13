@@ -125,7 +125,6 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'caso1_visitas.context_processors.resumen_admin',
-                'caso1_visitas.context_processors.acceso_evaluacion',
             ],
         },
     },

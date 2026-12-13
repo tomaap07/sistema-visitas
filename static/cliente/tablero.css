@@ -70,3 +70,13 @@
 }
 .dashboard-bar-label { font-size: .72rem; align-self: start; }
 .dashboard-detail { min-height: 1.5em; color: #d8e5eb; margin: .25rem 0 0; }
+
+@media (max-width: 600px) {
+  .dashboard-head { gap: .85rem; }
+  .dashboard-kpi { flex-basis: 100%; }
+  .dashboard-filters { gap: .65rem; }
+  .dashboard-filters label { flex: 1 1 100%; max-width: none; }
+  .dashboard-chart[data-days="7"] { grid-template-columns: repeat(7,minmax(0,1fr)); gap: .14rem; padding-inline: .12rem; }
+  .dashboard-chart[data-days="7"] .dashboard-bar { padding-inline: .08rem; }
+  .dashboard-chart[data-days="7"] .dashboard-bar-label { font-size: .68rem; }
+}
