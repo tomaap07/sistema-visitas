@@ -2,22 +2,24 @@
 <html lang="es">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Cliente de recepción · Hallow Agenda</title>
+  <title>Cliente externo · Hallow Agenda</title>
   <link rel="stylesheet" href="bootstrap.min.css"><link rel="stylesheet" href="cliente.css?v=4">
   <link rel="stylesheet" href="tablero.css?v=3">
-  <script defer src="config.js?v=2"></script><script defer src="tablero.js?v=3"></script><script defer src="app.js?v=20261213b"></script>
+  <link rel="stylesheet" href="hallow-controles.css?v=1">
+  <script defer src="config.js?v=2"></script><script defer src="tablero.js?v=3"></script><script defer src="app.js?v=20261213c"></script>
   <link rel="icon" type="image/svg+xml" href="ambient/recursos-hollow/favicon.svg">
   <link rel="stylesheet" href="ambient/css/ambiente-v2.css?v=20261213">
   <script defer src="ambient/js/escenario.js?v=20261116"></script>
   <script defer src="ambient/js/criaturas.js?v=20261212" data-assets="ambient/recursos-hollow/personajes/"></script>
   <script defer src="ambient/js/reproductor.js?v=20261116" data-music="ambient/sounds/ambiente-hallownest.mp3" data-pharloom="ambient/recursos-hollow/audio/needoline.mp3" data-click="ambient/recursos-hollow/audio/confirmar.mp3"></script>
 </head>
-<body>
+<body class="ha-controls">
 <header class="border-bottom"><div class="container client-header py-3">
-  <a class="brand" href="/visitas/" data-site-link>HALLOW AGENDA <small>Cliente de recepción</small></a>
+  <a class="brand" href="/visitas/" data-site-link>HALLOW AGENDA <span class="ha-section-name" id="section-name">Cliente externo</span></a>
   <div class="client-account"><span id="identity"></span><button id="logout" type="button" class="btn btn-outline-light btn-sm" hidden>Cerrar sesión</button></div>
   <nav class="client-nav" id="site-navigation" aria-label="Navegación de recepción" hidden>
     <a class="btn btn-outline-light btn-sm" href="/visitas/">Registro</a>
+    <a class="btn btn-outline-light btn-sm" href="/cliente/" aria-current="page">Panel en vivo</a>
     <a class="btn btn-outline-light btn-sm" href="/admin/" id="site-admin" hidden>Administración</a>
   </nav>
 </div></header>
@@ -41,7 +43,7 @@
   </section>
   <section id="workspace" hidden>
     <header class="workspace-intro">
-      <div><p class="eyebrow">Libro de recepción</p><h1>Panel de recepción</h1></div>
+      <div><p class="eyebrow">Recepción</p><h1 id="workspace-title">Panel del cliente externo</h1></div>
       <div class="workspace-characters" aria-hidden="true">
         <img src="ambient/recursos-hollow/personajes/quirrel.webp" alt="" decoding="async">
         <img src="ambient/recursos-hollow/personajes/cloth.webp" alt="" decoding="async">

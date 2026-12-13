@@ -2,6 +2,11 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const embedded = location.pathname.startsWith('/static/cliente/');
+  if (embedded) {
+    document.title = 'Panel en vivo · Hallow Agenda';
+    $('section-name').textContent = 'Panel en vivo';
+    $('workspace-title').textContent = 'Panel en vivo';
+  }
   const base = (embedded ? location.origin : window.HALLOW_CONFIG.apiBase).replace(/\/$/, '');
   const sessionLogin = '/visitas/acceso/?next=/cliente/';
   const productionClient = !embedded && base === 'https://sistema-visitas-kohl.vercel.app';

@@ -12,15 +12,16 @@
   <link rel="stylesheet" href="{% static 'css/ambiente-v2.css' %}?v=20261213">
   <link rel="stylesheet" href="{% static 'css/visitas-v2.css' %}?v=20261213">
   <link rel="stylesheet" href="{% static 'css/hallow-ui.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/hallow-controles.css' %}?v=1">
   <script defer src="{% static 'js/escenario.js' %}?v=20261116"></script><script defer src="{% static 'js/companeros.js' %}?v=20261116" data-assets="{% static 'recursos-hollow/personajes/' %}"></script>
 <script defer src="{% static 'js/criaturas.js' %}?v=20261212" data-assets="{% static 'recursos-hollow/personajes/' %}"></script>
   <script defer src="{% static 'js/hornet.js' %}?v=20261116"></script>
   <script defer src="{% static 'js/reproductor.js' %}?v=20261116" data-pharloom="{% static 'recursos-hollow/audio/needoline.mp3' %}" data-click="{% static 'recursos-hollow/audio/confirmar.mp3' %}" data-music="{% static 'sounds/ambiente-hallownest.mp3' %}"></script>
 </head>
-<body>
+<body class="ha-controls">
   <a class="ha-skip" href="#contenido">Saltar al contenido</a>
   <header class="header"><div class="shell header-inner">
-    <a class="brand" href="{% url 'visita_list' %}" aria-label="Hallow Agenda, inicio"><img class="ha-brand-hornet" src="{% static 'recursos-hollow/personajes/hornet/hornet_idle_1.png' %}" alt="" width="40" height="48"><span><span class="brand-name">Hallow Agenda</span><small>LIBRO DE VISITAS</small></span></a>
+    <a class="brand" href="{% url 'visita_list' %}" aria-label="Hallow Agenda, Registro de visitas"><img class="ha-brand-hornet" src="{% static 'recursos-hollow/personajes/hornet/hornet_idle_1.png' %}" alt="" width="40" height="48"><span><span class="brand-name">Hallow Agenda</span><span class="ha-section-name">Registro de visitas</span></span></a>
     <nav class="site-navigation" aria-label="Navegación principal">
       <div class="site-pages">
         <a href="{% url 'visita_list' %}"{% if request.resolver_match.url_name == 'visita_list' %} aria-current="page"{% endif %}>Registro</a>
