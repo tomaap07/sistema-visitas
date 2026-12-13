@@ -20,7 +20,7 @@ class ReceptionDashboardTests(APITestCase):
         permission = Permission.objects.get(codename="view_visita", content_type__app_label="caso1_visitas")
         cls.viewer.user_permissions.add(permission)
         cls.no_permission = get_user_model().objects.create_user(username="sin-permiso")
-        cls.person = Persona.objects.create(rut="12.345.678-5", nombre="Ana", apellido="Pérez")
+        cls.person = Persona.objects.create(rut="12345678-5", nombre="Ana", apellido="Pérez")
 
     def authenticate(self, user):
         access = RefreshToken.for_user(user).access_token
@@ -54,7 +54,7 @@ class ReceptionDashboardTests(APITestCase):
         self.assertEqual(data["inside"], 2)
         self.assertEqual(len(data["daily"]), 7)
         self.assertEqual(data["daily"][-1], {"date": "2026-12-12", "entries": 2, "closed": 1})
-        self.assertNotContains(response, "12.345.678")
+        self.assertNotContains(response, "12345678-5")
 
     def test_validates_period_and_cursor_and_allows_independent_client(self):
         self.authenticate(self.viewer)

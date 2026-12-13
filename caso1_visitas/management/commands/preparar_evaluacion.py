@@ -32,9 +32,9 @@ class Command(BaseCommand):
         )
 
         visitors = [
-            ("12.345.678-5", "Elena", "Prueba"),
-            ("11.111.111-1", "Bruno", "Prueba"),
-            ("22.222.222-2", "Camila", "Prueba"),
+            ("12345678-5", "Elena", "Prueba"),
+            ("11111111-1", "Bruno", "Prueba"),
+            ("22222222-2", "Camila", "Prueba"),
         ]
         now = timezone.now().replace(second=0, microsecond=0)
         for index, (rut, nombre, apellido) in enumerate(visitors):
