@@ -27,11 +27,23 @@
   };
   const explain = data => typeof data === 'string' ? data : Object.entries(data || {}).map(([key,value]) => key === 'detail' ? String(value) : key + ': ' + (Array.isArray(value) ? value.join(' ') : String(value))).join('\n');
   const csrfToken = () => document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/)?.[1] || '';
+  async function timedFetch(url, options, parentSignal) {
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    if (parentSignal?.aborted) abort();
+    else parentSignal?.addEventListener('abort', abort, {once:true});
+    const timer = setTimeout(abort, 15000);
+    try {
+      return await fetch(url, {...options, signal:controller.signal});
+    } finally {
+      clearTimeout(timer);
+      parentSignal?.removeEventListener('abort', abort);
+    }
+  }
   async function sameSitePost(path) {
-    const response = await fetch(path, {
+    const response = await timedFetch(path, {
       method: 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: {'X-CSRFToken': csrfToken(), Accept: 'application/json'},
-      signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) {
       const error = new Error(response.status === 401 ? 'La sesión venció.' : 'No se pudo completar la solicitud.');
@@ -53,8 +65,7 @@
     const current = version;
     let response;
     try {
-      const timeout = AbortSignal.timeout(15000);
-      response = await fetch(base + path, {method, credentials:'omit', cache:'no-store', headers:{Accept:'application/json', ...(data ? {'Content-Type':'application/json'} : {}), ...(authenticated && access ? {Authorization:'Bearer ' + access} : {})}, body:data ? JSON.stringify(data) : undefined, signal:signal ? AbortSignal.any([signal, timeout]) : timeout});
+      response = await timedFetch(base + path, {method, credentials:'omit', cache:'no-store', headers:{Accept:'application/json', ...(data ? {'Content-Type':'application/json'} : {}), ...(authenticated && access ? {Authorization:'Bearer ' + access} : {})}, body:data ? JSON.stringify(data) : undefined}, signal);
     } catch (_) { throw new Error('No se pudo conectar. Revisa la conexión y actualiza el registro antes de repetir una operación.'); }
     if (current !== version) throw new Error('La sesión cambió. Vuelve a iniciar sesión.');
     if (response.status === 401 && authenticated && (refresh || embedded) && retry) {

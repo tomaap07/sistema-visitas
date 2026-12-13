@@ -66,7 +66,7 @@
       });
       chart.replaceChildren(...bars);
       chart.hidden = false;
-      selectDate(data.daily.find(row => row.date === selected) ?? data.daily.at(-1));
+      selectDate(data.daily.find(row => row.date === selected) ?? data.daily[data.daily.length - 1]);
       if (focusedDate) bars.find(bar => bar.dataset.date === focusedDate)?.focus({preventScroll:true});
     }
 
