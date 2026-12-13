@@ -154,6 +154,19 @@ class ConexionBaseDeDatosTests(TestCase):
             visit.clean()
         self.assertIn('hora_entrada', error.exception.message_dict)
 
+    def test_previous_utc_record_can_still_be_updated(self):
+        person = Persona.objects.create(rut='12345678-5', nombre='Ana', apellido='Perez')
+        visit = Visita.objects.create(
+            persona=person, fecha=date(2026, 12, 13),
+            hora_entrada=datetime(2026, 12, 13, 1, tzinfo=datetime_timezone.utc),
+            motivo_visita='Registro anterior',
+        )
+        visit.motivo_visita = 'Motivo corregido'
+        visit.clean()
+        visit.hora_entrada += timedelta(minutes=15)
+        with self.assertRaises(ValidationError):
+            visit.clean()
+
     def test_login_password_change_and_logout(self):
         user = get_user_model().objects.create_superuser(username='adminlocal', password='ClaveInicialSegura123!')
         self.assertTrue(self.client.login(username='adminlocal', password='ClaveInicialSegura123!'))

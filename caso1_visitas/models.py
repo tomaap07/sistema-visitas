@@ -75,7 +75,7 @@ class Visita(models.Model):
                 if timezone.is_aware(self.hora_entrada)
                 else self.hora_entrada.date()
             )
-            if entrada_fecha < self.fecha:
+            if entrada_fecha < self.fecha and not self._calendar_matches_saved_visit():
                 errors["hora_entrada"] = (
                     "La fecha de entrada no puede ser anterior a la fecha solicitada."
                 )
@@ -86,6 +86,12 @@ class Visita(models.Model):
                 )
         if errors:
             raise ValidationError(errors)
+
+    def _calendar_matches_saved_visit(self):
+        # Visits recorded under the old UTC rules can still be checked out or edited.
+        return not self._state.adding and Visita.objects.filter(
+            pk=self.pk, fecha=self.fecha, hora_entrada=self.hora_entrada,
+        ).exists()
 
     # Representación legible del registro de visita.
     def __str__(self):

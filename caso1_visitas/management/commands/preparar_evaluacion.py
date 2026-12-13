@@ -58,7 +58,7 @@ class Command(BaseCommand):
                     persona=persona,
                     motivo_visita=reason,
                     defaults={
-                        "fecha": start.date(),
+                        "fecha": timezone.localdate(start),
                         "hora_entrada": start,
                         "hora_salida": start + timedelta(minutes=20) if day else None,
                     },
