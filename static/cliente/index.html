@@ -4,9 +4,9 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Cliente externo · Hallow Agenda</title>
   <link rel="stylesheet" href="bootstrap.min.css"><link rel="stylesheet" href="cliente.css?v=4">
-  <link rel="stylesheet" href="tablero.css?v=3">
+  <link rel="stylesheet" href="tablero.css?v=4">
   <link rel="stylesheet" href="hallow-controles.css?v=2">
-  <script defer src="config.js?v=2"></script><script defer src="tablero.js?v=3"></script><script defer src="app.js?v=20261213c"></script>
+  <script defer src="config.js?v=2"></script><script defer src="tablero.js?v=4"></script><script defer src="app.js?v=20261213c"></script>
   <link rel="icon" type="image/svg+xml" href="ambient/recursos-hollow/favicon.svg">
   <link rel="stylesheet" href="ambient/css/ambiente-v2.css?v=20261213">
   <script defer src="ambient/js/escenario.js?v=20261116"></script>
@@ -75,8 +75,29 @@
           </select>
         </label>
       </div>
-      <div class="dashboard-chart" id="dashboard-chart" role="group" aria-label="Gráfico diario de visitas" hidden></div>
-      <p class="dashboard-detail" id="dashboard-detail" aria-live="polite">Consultando visitas…</p>
+      <div class="dashboard-figure" id="dashboard-figure" hidden>
+        <div class="dashboard-figure-head">
+          <div>
+            <h3 id="dashboard-chart-title">Entradas registradas por día</h3>
+            <p id="dashboard-range"></p>
+          </div>
+          <div class="dashboard-total"><strong id="dashboard-total"></strong><span>Total del período</span></div>
+        </div>
+        <div class="dashboard-scroll" id="dashboard-scroll">
+          <div class="dashboard-chart" id="dashboard-chart" role="group" aria-labelledby="dashboard-chart-title">
+            <div class="dashboard-grid" id="dashboard-grid" aria-hidden="true"></div>
+            <div class="dashboard-bars" id="dashboard-bars"></div>
+          </div>
+        </div>
+        <p class="dashboard-scroll-hint" id="dashboard-scroll-hint" hidden>Desliza el gráfico para ver más días.</p>
+      </div>
+      <div class="dashboard-detail" id="dashboard-detail" aria-live="polite">
+        <p id="dashboard-date">Consultando visitas…</p>
+        <dl id="dashboard-day-totals" hidden>
+          <div><dt>Entradas</dt><dd id="dashboard-day-entries"></dd></div>
+          <div><dt>Visitas cerradas</dt><dd id="dashboard-day-closed"></dd></div>
+        </dl>
+      </div>
     </section>
     <div class="client-record-heading"><h2>Personas y visitas</h2><button id="refresh" type="button" class="btn btn-outline-light">Actualizar registro</button></div>
     <div class="client-record-switch" role="group" aria-label="Recurso"><button class="btn btn-primary" data-resource="personas" aria-pressed="true">Personas</button><button class="btn btn-outline-light" data-resource="visitas" aria-pressed="false">Visitas</button></div>

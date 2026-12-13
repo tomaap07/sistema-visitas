@@ -6,13 +6,29 @@
     const period = document.getElementById('dashboard-period');
     const metric = document.getElementById('dashboard-metric');
     const status = document.getElementById('dashboard-status');
-    const detail = document.getElementById('dashboard-detail');
     const inside = document.getElementById('dashboard-inside');
+    const figure = document.getElementById('dashboard-figure');
+    const scroll = document.getElementById('dashboard-scroll');
+    const scrollHint = document.getElementById('dashboard-scroll-hint');
     const chart = document.getElementById('dashboard-chart');
+    const chartTitle = document.getElementById('dashboard-chart-title');
+    const grid = document.getElementById('dashboard-grid');
+    const bars = document.getElementById('dashboard-bars');
+    const range = document.getElementById('dashboard-range');
+    const total = document.getElementById('dashboard-total');
+    const dayTitle = document.getElementById('dashboard-date');
+    const dayTotals = document.getElementById('dashboard-day-totals');
+    const dayEntries = document.getElementById('dashboard-day-entries');
+    const dayClosed = document.getElementById('dashboard-day-closed');
     const reconnect = document.getElementById('dashboard-reconnect');
     const format = new Intl.DateTimeFormat('es-CL', {day:'numeric', month:'short', timeZone:'UTC'});
     const fullDate = new Intl.DateTimeFormat('es-CL', {dateStyle:'full', timeZone:'UTC'});
-    const metrics = {entries:'Entradas', closed:'Visitas cerradas'};
+    const number = new Intl.NumberFormat('es-CL');
+    const metricTitles = {entries:'Entradas registradas por día', closed:'Visitas cerradas por día de entrada'};
+    function updateScrollHint() {
+      scrollHint.hidden = scroll.scrollWidth <= scroll.clientWidth;
+    }
+    new ResizeObserver(updateScrollHint).observe(scroll);
     let controller, data, timer, selected, failures = 0;
     let active = false;
 
@@ -24,50 +40,72 @@
 
     function selectDate(row) {
       selected = row.date;
-      const day = fullDate.format(new Date(row.date));
-      const entries = row.entries === 1 ? 'entrada' : 'entradas';
-      const closed = row.closed === 1 ? 'cerrada' : 'cerradas';
-      detail.textContent = `${day} · ${row.entries} ${entries} · ${row.closed} ${closed}`;
-      for (const button of chart.querySelectorAll('button')) {
+      dayTitle.textContent = fullDate.format(new Date(row.date));
+      dayEntries.textContent = number.format(row.entries);
+      dayClosed.textContent = number.format(row.closed);
+      dayTotals.hidden = false;
+      for (const button of bars.children) {
         button.setAttribute('aria-pressed', String(button.dataset.date === selected));
       }
     }
 
     function drawChart() {
       const key = metric.value;
-      const focusedDate = chart.contains(document.activeElement) ? document.activeElement.dataset.date : null;
-      const max = Math.max(1, ...data.daily.map(row => row[key]));
-      chart.style.setProperty('--days', data.daily.length);
-      chart.dataset.days = data.daily.length;
+      const rows = data.daily;
+      const focusedDate = bars.contains(document.activeElement) ? document.activeElement.dataset.date : null;
+      const priorDate = selected;
+      const peak = Math.max(1, ...rows.map(row => row[key]));
+      const targetStep = Math.max(1, peak / 4);
+      const magnitude = 10 ** Math.floor(Math.log10(targetStep));
+      const step = [1, 2, 5, 10].map(factor => factor * magnitude).find(value => value >= targetStep);
+      const intervals = Math.ceil(peak / step);
+      const ceiling = intervals * step;
+      chart.style.setProperty('--days', rows.length);
+      chart.style.setProperty('--axis-digits', number.format(ceiling).length);
+      chart.dataset.days = rows.length;
       chart.dataset.metric = key;
-      const bars = data.daily.map(row => {
+      figure.dataset.metric = key;
+      chartTitle.textContent = metricTitles[key];
+      range.textContent = format.formatRange(new Date(rows[0].date), new Date(rows.at(-1).date));
+      total.textContent = number.format(rows.reduce((sum, row) => sum + row[key], 0));
+      const ticks = Array.from({length: intervals + 1}, (_, index) => {
+        const tick = document.createElement('span');
+        tick.className = 'dashboard-tick';
+        tick.textContent = number.format(index * step);
+        tick.style.insetBlockEnd = `${100 * index / intervals}%`;
+        return tick;
+      });
+      grid.replaceChildren(...ticks);
+      const columns = rows.map(row => {
         const date = new Date(row.date);
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'dashboard-bar';
         button.dataset.date = row.date;
-        button.setAttribute('aria-label', `${fullDate.format(date)} · ${metrics[key]}: ${row[key]}`);
-        button.title = button.getAttribute('aria-label');
-        button.style.setProperty('--size', `${100 * row[key] / max}%`);
+        button.dataset.empty = row[key] === 0;
+        button.setAttribute('aria-label', `${fullDate.format(date)} · ${metric.selectedOptions[0].textContent}: ${number.format(row[key])}`);
+        button.style.setProperty('--size', `${100 * row[key] / ceiling}%`);
         const count = document.createElement('span');
         count.className = 'dashboard-bar-count';
-        count.textContent = row[key];
+        count.textContent = number.format(row[key]);
         const column = document.createElement('span');
         column.className = 'dashboard-bar-track';
         const bar = document.createElement('span');
         bar.className = 'dashboard-bar-fill';
-        column.append(bar);
+        column.append(bar, count);
         const label = document.createElement('span');
         label.className = 'dashboard-bar-label';
         label.textContent = format.format(date);
-        button.append(count, column, label);
+        button.append(column, label);
         button.addEventListener('click', () => selectDate(row));
         return button;
       });
-      chart.replaceChildren(...bars);
-      chart.hidden = false;
-      selectDate(data.daily.find(row => row.date === selected) ?? data.daily[data.daily.length - 1]);
-      if (focusedDate) bars.find(bar => bar.dataset.date === focusedDate)?.focus({preventScroll:true});
+      bars.replaceChildren(...columns);
+      figure.hidden = false;
+      updateScrollHint();
+      selectDate(rows.find(row => row.date === priorDate) ?? rows.at(-1));
+      if (selected !== priorDate) scroll.scrollLeft = scroll.scrollWidth;
+      if (focusedDate) columns.find(bar => bar.dataset.date === focusedDate)?.focus({preventScroll:true});
     }
 
     function cancel() {
@@ -120,9 +158,10 @@
       cancel();
       if (clear) {
         data = selected = null;
-        chart.hidden = true;
-        chart.replaceChildren();
-        detail.textContent = 'Consultando visitas…';
+        figure.hidden = true;
+        bars.replaceChildren();
+        dayTitle.textContent = 'Consultando visitas…';
+        dayTotals.hidden = true;
       }
       setStatus('loading', 'Conectando…');
       listen();
@@ -133,7 +172,8 @@
       cancel();
       data = selected = null;
       inside.textContent = '—';
-      chart.replaceChildren();
+      figure.hidden = true;
+      bars.replaceChildren();
       panel.hidden = true;
     }
 
