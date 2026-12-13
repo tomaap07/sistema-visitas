@@ -13,31 +13,36 @@
     $('notice').textContent = message; $('notice').className = 'alert alert-' + kind; $('notice').hidden = !message;
   };
   const reset = () => {
+    dashboard.stop();
     version++; access = refresh = refreshing = null; permissions = {}; records = {personas:[],visitas:[]};
     $('workspace').hidden = $('logout').hidden = true; $('login-panel').hidden = false; $('identity').textContent = '';
     $('table-body').replaceChildren(); $('fields').replaceChildren(); $('editor').close(); $('delete-dialog').close();
     $('password').value = ''; editing = deleting = null;
   };
   const explain = data => typeof data === 'string' ? data : Object.entries(data || {}).map(([key,value]) => key === 'detail' ? String(value) : key + ': ' + (Array.isArray(value) ? value.join(' ') : String(value))).join('\n');
-  async function request(path, {method = 'GET', data, authenticated = true, retry = true} = {}) {
+  async function request(path, {method = 'GET', data, authenticated = true, retry = true, signal} = {}) {
     const current = version;
     let response;
     try {
-      response = await fetch(base + path, {method, credentials:'omit', cache:'no-store', headers:{Accept:'application/json', ...(data ? {'Content-Type':'application/json'} : {}), ...(authenticated && access ? {Authorization:'Bearer ' + access} : {})}, body:data ? JSON.stringify(data) : undefined, signal:AbortSignal.timeout(15000)});
+      const timeout = AbortSignal.timeout(15000);
+      response = await fetch(base + path, {method, credentials:'omit', cache:'no-store', headers:{Accept:'application/json', ...(data ? {'Content-Type':'application/json'} : {}), ...(authenticated && access ? {Authorization:'Bearer ' + access} : {})}, body:data ? JSON.stringify(data) : undefined, signal:signal ? AbortSignal.any([signal, timeout]) : timeout});
     } catch (_) { throw new Error('No se pudo conectar. Revisa la conexión y actualiza el registro antes de repetir una operación.'); }
     if (current !== version) throw new Error('La sesión cambió. Vuelve a iniciar sesión.');
     if (response.status === 401 && authenticated && refresh && retry) {
       if (!refreshing) refreshing = request('/api/token/refresh/', {method:'POST',data:{refresh},authenticated:false,retry:false}).then(tokens => {access = tokens.access;}).finally(() => {refreshing = null;});
       try {await refreshing;} catch (_) {reset(); throw new Error('La sesión venció. Inicia sesión nuevamente.');}
-      return request(path, {method,data,authenticated,retry:false});
+      return request(path, {method,data,authenticated,retry:false,signal});
     }
     const payload = response.status === 204 ? null : await response.json().catch(() => ({detail:'El servidor no pudo procesar la solicitud.'}));
     if (!response.ok) {
       if (response.status === 401 && authenticated) reset();
-      throw new Error(response.status === 403 ? 'Tu cuenta no tiene permiso para esta operación.' : explain(payload));
+      const error = new Error(response.status === 403 ? 'Tu cuenta no tiene permiso para esta operación.' : explain(payload));
+      error.status = response.status;
+      throw error;
     }
     return payload;
   }
+  const dashboard = window.createReceptionDashboard(request);
   const personName = rut => {
     const person = records.personas.find(row => row.rut === rut);
     return person ? person.nombre + ' ' + person.apellido : rut;
@@ -93,7 +98,9 @@
       const tokens=await request('/api/token/',{method:'POST',data:{username:$('username').value.trim(),password:$('password').value},authenticated:false});
       access=tokens.access;refresh=tokens.refresh;$('password').value='';
       const me=await request('/api/me/');permissions=me.permissions;$('identity').textContent=me.username;
-      $('login-panel').hidden=true;$('workspace').hidden=$('logout').hidden=false;await load();
+      $('login-panel').hidden=true;$('workspace').hidden=$('logout').hidden=false;
+      if (permissions.visita?.view) dashboard.start();
+      await load();
     } catch(error) {reset();notice(error.message,'danger');}
     finally {submit.disabled=false;submit.textContent='Iniciar sesión';}
   });

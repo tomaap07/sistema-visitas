@@ -1,0 +1,88 @@
+from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
+from django.db import OperationalError
+from rest_framework.test import APITestCase
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from .models import Persona, Visita
+
+
+class ReceptionDashboardTests(APITestCase):
+    url = "/api/recepcion/"
+    now = datetime(2026, 12, 13, 1, 0, tzinfo=timezone.utc)
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.viewer = get_user_model().objects.create_user(username="recepcion")
+        permission = Permission.objects.get(codename="view_visita", content_type__app_label="caso1_visitas")
+        cls.viewer.user_permissions.add(permission)
+        cls.no_permission = get_user_model().objects.create_user(username="sin-permiso")
+        cls.person = Persona.objects.create(rut="12.345.678-5", nombre="Ana", apellido="Pérez")
+
+    def authenticate(self, user):
+        access = RefreshToken.for_user(user).access_token
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
+
+    def make_visit(self, age=0, closed=False):
+        start = self.now - timedelta(days=age)
+        return Visita.objects.create(
+            persona=self.person,
+            motivo_visita="Reunión",
+            fecha=start.date(),
+            hora_entrada=start,
+            hora_salida=start + timedelta(minutes=15) if closed else None,
+        )
+
+    def test_rejects_anonymous_and_accounts_without_visit_permissions(self):
+        self.assertEqual(self.client.get(self.url).status_code, 401)
+        self.authenticate(self.no_permission)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+
+    def test_groups_dates_in_santiago_and_counts_older_open_visits(self):
+        self.authenticate(self.viewer)
+        self.make_visit()
+        self.make_visit(closed=True)
+        self.make_visit(age=9)
+        with patch("caso1_visitas.dashboard.timezone.now", return_value=self.now):
+            response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("no-store", response["Cache-Control"])
+        data = response.json()
+        self.assertEqual(data["inside"], 2)
+        self.assertEqual(len(data["daily"]), 7)
+        self.assertEqual(data["daily"][-1], {"date": "2026-12-12", "entries": 2, "closed": 1})
+        self.assertNotContains(response, "12.345.678")
+
+    def test_validates_period_and_cursor_and_allows_independent_client(self):
+        self.authenticate(self.viewer)
+        origin = "https://sistema-visitas-cliente.vercel.app"
+        for params in ({"days": 3}, {"since": "invalid"}):
+            response = self.client.get(self.url, params, HTTP_ORIGIN=origin)
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response["Access-Control-Allow-Origin"], origin)
+        self.assertEqual(len(self.client.get(self.url, {"days": 30}).json()["daily"]), 30)
+
+    def test_idle_poll_and_live_change_after_new_visit_or_checkout(self):
+        self.authenticate(self.viewer)
+        with patch("caso1_visitas.dashboard.timezone.now", return_value=self.now):
+            cursor = self.client.get(self.url).json()["revision"]
+            with patch("caso1_visitas.dashboard.WAIT_SECONDS", 0):
+                self.assertEqual(self.client.get(self.url, {"since": cursor}).status_code, 204)
+            visit = self.make_visit()
+            created = self.client.get(self.url, {"since": cursor}).json()
+            self.assertEqual(created["inside"], 1)
+            visit.hora_salida = self.now + timedelta(minutes=15)
+            visit.save(update_fields=["hora_salida"])
+            closed = self.client.get(self.url, {"since": created["revision"]}).json()
+            self.assertEqual(closed["inside"], 0)
+            self.assertEqual(closed["daily"][-1]["closed"], 1)
+
+    def test_database_failure_returns_retryable_response(self):
+        self.authenticate(self.viewer)
+        with patch("caso1_visitas.dashboard.snapshot", side_effect=OperationalError("offline")):
+            response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response["Retry-After"], "30")

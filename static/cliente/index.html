@@ -4,11 +4,12 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Cliente de recepción · Hallow Agenda</title>
   <link rel="stylesheet" href="bootstrap.min.css"><link rel="stylesheet" href="cliente.css">
-  <script defer src="config.js"></script><script defer src="app.js"></script>
+  <link rel="stylesheet" href="tablero.css">
+  <script defer src="config.js"></script><script defer src="tablero.js"></script><script defer src="app.js?v=20261212"></script>
   <link rel="icon" type="image/svg+xml" href="ambient/recursos-hollow/favicon.svg">
-  <link rel="stylesheet" href="ambient/css/ambiente-v2.css?v=20261116">
+  <link rel="stylesheet" href="ambient/css/ambiente-v2.css?v=20261212">
   <script defer src="ambient/js/escenario.js?v=20261116"></script>
-  <script defer src="ambient/js/criaturas.js?v=20261116" data-assets="ambient/recursos-hollow/personajes/"></script>
+  <script defer src="ambient/js/criaturas.js?v=20261212" data-assets="ambient/recursos-hollow/personajes/"></script>
   <script defer src="ambient/js/reproductor.js?v=20261116" data-music="ambient/sounds/ambiente-hallownest.mp3" data-pharloom="ambient/recursos-hollow/audio/needoline.mp3" data-click="ambient/recursos-hollow/audio/confirmar.mp3"></script>
 </head>
 <body>
@@ -26,6 +27,35 @@
     <button type="submit" class="btn btn-primary w-100">Iniciar sesión</button></form>
   </section>
   <section id="workspace" hidden>
+    <section id="reception-dashboard" class="dashboard" aria-labelledby="dashboard-title" hidden>
+      <div class="dashboard-head">
+        <div>
+          <h2 id="dashboard-title">Recepción en vivo</h2>
+          <div class="dashboard-connection">
+            <span id="dashboard-status" role="status">Conectando…</span>
+            <button id="dashboard-reconnect" type="button" class="btn btn-sm btn-outline-light" hidden>Reconectar</button>
+          </div>
+        </div>
+        <div class="dashboard-kpi"><span>Visitas sin salida registrada</span><output id="dashboard-inside" aria-label="Visitas sin salida registrada">—</output></div>
+      </div>
+      <div class="dashboard-filters">
+        <label for="dashboard-period">Período
+          <select id="dashboard-period" class="form-select">
+            <option value="7">Últimos 7 días</option>
+            <option value="14">Últimos 14 días</option>
+            <option value="30">Últimos 30 días</option>
+          </select>
+        </label>
+        <label for="dashboard-metric">Métrica por día de entrada
+          <select id="dashboard-metric" class="form-select">
+            <option value="entries">Entradas registradas</option>
+            <option value="closed">Visitas cerradas</option>
+          </select>
+        </label>
+      </div>
+      <div class="dashboard-chart" id="dashboard-chart" role="group" aria-label="Gráfico diario de visitas" hidden></div>
+      <p class="dashboard-detail" id="dashboard-detail" aria-live="polite">Consultando visitas…</p>
+    </section>
     <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap mb-4"><div><p class="eyebrow mb-1">LIBRO DE RECEPCIÓN</p><h1 class="h2">Personas y visitas</h1></div><button id="refresh" class="btn btn-outline-light">Actualizar registro</button></div>
     <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Recurso"><button class="btn btn-primary" data-resource="personas" aria-pressed="true">Personas</button><button class="btn btn-outline-light" data-resource="visitas" aria-pressed="false">Visitas</button></div>
     <div class="d-flex flex-wrap justify-content-between gap-3 mb-3"><label class="search-label">Buscar en el registro<input id="search" class="form-control" type="search" placeholder="Nombre, RUT o motivo"></label><button id="create" class="btn btn-primary align-self-end">Añadir persona</button></div>

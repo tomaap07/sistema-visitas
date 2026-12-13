@@ -64,6 +64,12 @@ html[data-effects="reduced"] .ha-game-bg,html[data-effects="reduced"] .ha-knight
 .ha-creatures{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden;contain:strict}
 .ha-creature{position:absolute;left:0;width:75px;pointer-events:none;will-change:transform;opacity:.83;filter:drop-shadow(0 5px 9px #0008)}
 .ha-creature img{display:block;width:100%;height:auto;transform:scaleX(var(--direction,1))}
+.ha-creature-pose{translate:var(--alert-x,0px) var(--alert-y,0px);transition:translate .19s ease-out}
+.ha-creature--alert{opacity:1;filter:drop-shadow(0 0 9px #b0ddf677)}
+.ha-creature-slash,.ha-creature-mote{position:absolute;left:50%;top:34%;pointer-events:none}
+.ha-creature-slash{width:105%;height:58%;border-radius:50%;border-top:4px solid #fff;filter:drop-shadow(0 0 6px #bcf0ff);animation:ha-strike .32s ease-out both}
+.ha-creature-mote{width:5px;height:5px;border-radius:50%;background:#ffc58b;box-shadow:0 0 7px #ffd7a4}
+@keyframes ha-strike{from{transform:translate(-75%,-65%) rotate(-68deg) scale(.4);opacity:1}to{transform:translate(-34%,-24%) rotate(25deg) scale(1.35);opacity:0}}
 .ha-creature--flying img{animation:ha-flight .85s ease-in-out infinite alternate}
 .ha-creature--walking{bottom:4px;width:60px}.ha-creature--walking img{animation:ha-scuttle .32s ease-in-out infinite alternate}
 @keyframes ha-flight{to{translate:0 -15px;rotate:4deg}}

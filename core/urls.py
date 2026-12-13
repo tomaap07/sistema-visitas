@@ -19,6 +19,7 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 from caso1_visitas.api import router
+from caso1_visitas.dashboard import ReceptionDashboard
 from caso1_visitas.api_views import api_auth, api_home, token_obtain, token_refresh, current_user
 
 
@@ -32,6 +33,7 @@ urlpatterns = [
 
     path("api/", api_home, name="api_home"),
     path("api/me/", current_user, name="api_current_user"),
+    path("api/recepcion/", ReceptionDashboard.as_view(), name="api_recepcion"),
     path("api/", include(router.urls)), 
 
     path("api/token/", token_obtain, name="token_obtain_pair"),

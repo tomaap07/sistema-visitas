@@ -93,7 +93,8 @@ REST_FRAMEWORK = {
 CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = [origin.strip() for origin in os.getenv(
     'CORS_ALLOWED_ORIGINS',
-    'https://sistema-visitas-kohl.vercel.app,http://localhost:5500,http://127.0.0.1:5500'
+    'https://sistema-visitas-kohl.vercel.app,https://sistema-visitas-cliente.vercel.app,'
+    'http://localhost:5500,http://127.0.0.1:5500'
 ).split(',') if origin.strip()]
 CORS_URLS_REGEX = r'^/api/.*$'
 CORS_ALLOW_CREDENTIALS = False

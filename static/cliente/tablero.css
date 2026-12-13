@@ -1,0 +1,72 @@
+.dashboard {
+  --amber: #f0c586;
+  background: linear-gradient(125deg, #152b39f5, #101923fa 70%);
+  border: 1px solid #4d6a79;
+  border-radius: 1rem;
+  padding: clamp(1rem, 3.7vw, 2rem);
+  margin-bottom: 2rem;
+}
+
+.dashboard-head, .dashboard-filters, .dashboard-connection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem 1.2rem;
+}
+
+.dashboard-head { justify-content: space-between; align-items: start; }
+.dashboard-head h2 { font-family: Georgia, serif; margin-bottom: .45rem; }
+.dashboard-connection { color: #f0c586; font-size: .875rem; }
+.dashboard-connection [data-state="live"] { color: #bdedcc; }
+.dashboard-connection [data-state="offline"] { color: #ffd2b2; }
+
+.dashboard-kpi {
+  display: flex;
+  flex-direction: column;
+  padding: .6rem 1rem;
+  border-left: 2px solid var(--amber);
+  color: #dae8ed;
+}
+.dashboard-kpi output { font-size: 2.1rem; line-height: 1.1; color: white; }
+.dashboard-filters { margin: 1.1rem 0 .7rem; }
+.dashboard-filters label { flex: 1 1 10rem; max-width: 16rem; }
+.dashboard-filters select { margin-top: .25rem; }
+
+.dashboard-chart {
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(48px, 1fr));
+  gap: .25rem;
+  overflow-x: auto;
+  padding: .3rem .3rem .8rem;
+}
+
+.dashboard-bar {
+  display: grid;
+  grid-template-rows: auto 5.2rem 2.25rem;
+  align-items: end;
+  gap: .35rem;
+  padding: .35rem .2rem;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  color: #deebf0;
+  background: #172b39;
+}
+.dashboard-bar:hover, .dashboard-bar[aria-pressed="true"] {
+  border-color: var(--amber);
+  background: #233a47;
+}
+
+.dashboard-bar-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dashboard-bar-track { display: flex; align-items: end; justify-content: center; height: 100%; }
+.dashboard-bar-fill {
+  width: 66%;
+  height: var(--size);
+  max-width: 2.6rem;
+  border-radius: .3rem .3rem .1rem .1rem;
+  background: linear-gradient(#bddff3, #466f90);
+}
+.dashboard-chart[data-metric="closed"] .dashboard-bar-fill {
+  background: linear-gradient(#f4d1a4, #ad6e5a);
+}
+.dashboard-bar-label { font-size: .72rem; align-self: start; }
+.dashboard-detail { min-height: 1.5em; color: #d8e5eb; margin: .25rem 0 0; }
