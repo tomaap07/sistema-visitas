@@ -8,8 +8,11 @@
     <div class="submit-row">
       <button type="button" class="button" id="evaluation-quick-login">Usar credenciales de acceso rápido</button>
     </div>
-    <script defer src="{% static 'js/acceso-evaluacion.js' %}"></script>
+    <script defer src="{% static 'js/acceso-evaluacion.js' %}?v=2"></script>
   {% elif evaluation_url %}
-    <p class="submit-row"><a href="{{ evaluation_url }}/admin/login/">Abrir administración de evaluación</a></p>
+    <div class="submit-row">
+      <a class="button" href="{{ evaluation_url }}/admin/login/?acceso=rapido">Usar credenciales de acceso rápido</a>
+      <p>Abre la administración de evaluación con datos de prueba.</p>
+    </div>
   {% endif %}
 {% endblock %}

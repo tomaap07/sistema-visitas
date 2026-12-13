@@ -11,7 +11,7 @@ Recepción puede supervisar las visitas que siguen abiertas y revisar la activid
 - [Cliente JWT de evaluación](https://hallow-agenda-evaluacion.vercel.app/cliente/)
 - [Repositorio del cliente](https://github.com/tomaap07/sistema-visitas-cliente)
 
-En la administración de evaluación, **Usar credenciales de acceso rápido** completa los campos del formulario. Esa cuenta de muestra también sirve en el cliente de evaluación. El administrador de producción utiliza cuentas propias. Los datos de la instancia de evaluación son ficticios y editables para el ejercicio.
+Desde la administración de producción, **Usar credenciales de acceso rápido** abre el formulario de evaluación con los campos completos. En la administración de evaluación, el mismo botón completa los campos en la página. Esa cuenta de muestra también sirve en el cliente de evaluación. Los datos de la instancia de evaluación son ficticios y editables para el ejercicio.
 
 ## Arquitectura
 
