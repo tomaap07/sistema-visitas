@@ -20,6 +20,7 @@
   letter-spacing: .035em; text-transform: none; font-size: .88rem;
 }
 .button:hover, .button:focus-visible { background: #ffdda9; color: #172524; }
+.site-actions .button:not(.button-secondary) { color: #172524; }
 .button.button-secondary, .site-actions button, .evaluation-access .button-secondary {
   border-color: #688580; background: #20393b; color: #edf6ef;
 }
@@ -79,6 +80,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .register-filter { display: grid; grid-template-columns: minmax(0,1fr) minmax(160px,.33fr) auto; gap: 10px; align-items: end; padding: 14px; margin: 0 0 16px; border: 1px solid var(--ha-edge); border-radius: 10px; background: #12272bee; }
 .register-filter label { display: grid; gap: 6px; color: #dce8e3; font-size: .82rem; font-weight: 600; }
 .register-filter input, .register-filter select { min-width: 0; width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid #688581; border-radius: 5px; color: var(--ha-text); background: #102025; color-scheme: dark; }
+.register-filter input::placeholder { color: #a9bfbd; }
 .register-filter .button { justify-content: center; }
 .register-reset { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; color: #e6cb9f; text-decoration: underline; }
 .register-filter-actions { display: flex; gap: 8px; flex-wrap: wrap; }
