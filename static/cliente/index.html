@@ -5,8 +5,9 @@
   <title>Cliente externo · Hallow Agenda</title>
   <link rel="stylesheet" href="bootstrap.min.css"><link rel="stylesheet" href="cliente.css?v=4">
   <link rel="stylesheet" href="tablero.css?v=5">
+  <link rel="stylesheet" href="recepcion-3d.css?v=1">
   <link rel="stylesheet" href="hallow-controles.css?v=2">
-  <script defer src="config.js?v=2"></script><script defer src="tablero.js?v=4"></script><script defer src="app.js?v=20261213c"></script>
+  <script defer src="config.js?v=2"></script><script defer src="recepcion-3d.js?v=1"></script><script defer src="tablero.js?v=5"></script><script defer src="app.js?v=20261213c"></script>
   <link rel="icon" type="image/svg+xml" href="ambient/recursos-hollow/favicon.svg">
   <link rel="stylesheet" href="ambient/css/ambiente-v2.css?v=20261213">
   <script defer src="ambient/js/escenario.js?v=20261116"></script>
@@ -60,6 +61,42 @@
         </div>
         <div class="dashboard-kpi"><span>Visitas sin salida registrada</span><output id="dashboard-inside" aria-label="Visitas sin salida registrada">—</output></div>
       </div>
+      <section class="reception-scene" id="reception-scene" aria-labelledby="reception-scene-title">
+        <div class="reception-scene-heading">
+          <h3 id="reception-scene-title">Recepción 3D</h3>
+          <div class="reception-scene-tools" id="reception-scene-tools" role="group" aria-label="Controles de cámara" hidden>
+            <button type="button" class="btn btn-outline-light btn-sm" data-camera="closer" aria-label="Acercar cámara">+</button>
+            <button type="button" class="btn btn-outline-light btn-sm" data-camera="farther" aria-label="Alejar cámara">−</button>
+            <button type="button" class="btn btn-outline-light btn-sm" data-camera="left" aria-label="Girar cámara a la izquierda">↶</button>
+            <button type="button" class="btn btn-outline-light btn-sm" data-camera="right" aria-label="Girar cámara a la derecha">↷</button>
+            <button type="button" class="btn btn-outline-light btn-sm" data-camera="reset">Restablecer vista</button>
+          </div>
+        </div>
+        <div class="reception-scene-layout">
+          <div class="reception-stage" id="reception-stage">
+            <div class="reception-viewport" id="reception-viewport" aria-hidden="true"></div>
+            <div class="reception-stage-message" id="reception-stage-message">
+              <p id="reception-stage-status" role="status">Preparando la escena…</p>
+              <button type="button" class="btn btn-outline-light btn-sm" id="reception-stage-retry" hidden>Volver a cargar la escena</button>
+            </div>
+            <span class="reception-stage-tag" id="reception-stage-tag" hidden>Entrada y salida</span>
+          </div>
+          <aside class="reception-scene-detail" aria-label="Ficha de visita">
+            <p id="reception-scene-instructions">Selecciona un Caballero para consultar su visita.</p>
+            <label for="reception-scene-visits" id="reception-scene-label" hidden>Visita activa</label>
+            <select class="form-select" id="reception-scene-visits" aria-labelledby="reception-scene-label" hidden></select>
+            <dl id="reception-scene-times" hidden>
+              <div><dt>Hora de entrada</dt><dd id="reception-scene-entry"></dd></div>
+              <div><dt>Tiempo dentro</dt><dd id="reception-scene-elapsed"></dd></div>
+            </dl>
+            <p class="reception-scene-announcement" id="reception-scene-announcement" role="status"></p>
+          </aside>
+        </div>
+        <footer class="reception-scene-footer">
+          <span id="reception-scene-gesture" hidden>Arrastra para girar · Pellizca o usa la rueda para acercar</span>
+          <a href="https://plewr.itch.io/3d-hollow-knight-character-model" target="_blank" rel="noopener noreferrer">Modelo del Caballero por Plewr</a>
+        </footer>
+      </section>
       <div class="dashboard-filters">
         <label for="dashboard-period">Período
           <select id="dashboard-period" class="form-select">

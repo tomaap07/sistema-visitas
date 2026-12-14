@@ -2,7 +2,7 @@
 
 Sistema de recepción basado en el proyecto de [BenjaminLeiva14](https://github.com/BenjaminLeiva14/ti3041-p2-c3-2026p-Evaluacion3), revisión `0ae7953`, integrado con el diseño de sistema-visitas. Se conservan las vistas tradicionales y el administrador, y se completa una API DRF con un cliente independiente JWT.
 
-ES04 añade un tablero de recepción con ocupación en vivo y un gráfico interactivo para comparar entradas y cierres. Se usó IA generativa para apoyar la implementación, las pruebas y los materiales de entrega.
+ES04 añade un tablero de recepción con ocupación en vivo, una sala 3D interactiva con un personaje por visita activa y un gráfico diario para comparar entradas y cierres. Se usó IA generativa para apoyar la implementación, las pruebas y los materiales de entrega.
 
 ## Entrega
 
@@ -32,7 +32,7 @@ Dentro del sitio, el registro, el panel y la administración comparten la sesió
 
 `python manage.py test --settings=core.test_settings`
 
-La configuración aislada utiliza SQLite y crea el esquema final de los modelos. Pasaron 32 pruebas de JWT, permisos, CORS, CRUD, validación, administración, registro privado y errores de base de datos.
+La configuración aislada utiliza SQLite y crea el esquema final de los modelos. El conjunto cubre JWT, permisos, CORS, CRUD, registro privado y cambios de ocupación y de hora de entrada que actualizan la escena.
 
 ## Seguridad y operación
 

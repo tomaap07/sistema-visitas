@@ -1,0 +1,100 @@
+.reception-scene {
+  --scene-border: #426369;
+  --scene-muted: #acc3c6;
+  margin: 1.25rem 0 1.4rem;
+  padding: clamp(.75rem, 2vw, 1.18rem);
+  border: 1px solid var(--scene-border);
+  border-radius: .9rem;
+  background: linear-gradient(145deg, #11272c, #0b1a23 60%);
+}
+.reception-scene-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-bottom: .75rem;
+}
+.reception-scene-heading h3 {
+  margin: 0;
+  color: #eaf2ef;
+  font: 600 clamp(1.35rem, 2.7vw, 1.85rem)/1.1 Georgia, serif;
+}
+.reception-scene-tools { display: flex; flex-wrap: wrap; gap: .32rem; }
+.reception-scene-tools .btn { min-inline-size: 2.45rem; }
+.reception-scene-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 16rem);
+  align-items: stretch;
+  gap: .75rem;
+}
+.reception-stage {
+  position: relative;
+  min-inline-size: 0;
+  block-size: clamp(18rem, 34vw, 28rem);
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: .6rem;
+  border: 1px solid #486d76;
+  background: radial-gradient(ellipse at 50% 44%, #1c3b46, #091620 75%);
+}
+.reception-viewport, .reception-stage-message { position: absolute; inset: 0; }
+.reception-viewport canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.reception-viewport canvas:active { cursor: grabbing; }
+.reception-stage-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  padding: 1rem;
+  text-align: center;
+  background: #0a1a26e6;
+}
+.reception-stage-message p { margin: 0; }
+.reception-stage-tag {
+  pointer-events: none;
+  position: absolute;
+  inset-block-end: .65rem;
+  inset-inline-start: .65rem;
+  padding: .24rem .56rem;
+  border: 1px solid #70a0a1;
+  border-radius: .35rem;
+  background: #09191ee8;
+  color: #b7e8de;
+  font-size: .73rem;
+}
+.reception-scene-detail {
+  min-width: 0;
+  padding: .82rem .9rem;
+  border: 1px solid #355059;
+  border-radius: .6rem;
+  background: #112329;
+}
+.reception-scene-detail p { margin: 0 0 .72rem; font-size: .87rem; }
+.reception-scene-detail label { font-size: .78rem; color: var(--scene-muted); }
+.reception-scene-detail select { margin-top: .26rem; }
+.reception-scene-detail dl { display: grid; gap: .65rem; margin: .8rem 0 0; }
+.reception-scene-detail dl div { padding-top: .56rem; border-top: 1px solid #344f56; }
+.reception-scene-detail dt { color: var(--scene-muted); font-size: .75rem; font-weight: 500; }
+.reception-scene-detail dd { margin: .14rem 0 0; color: #f3d6a1; font-weight: 700; }
+.reception-scene-detail .reception-scene-announcement { margin: .73rem 0 0; color: #b7e8de; }
+.reception-scene-announcement:empty { display: none; }
+.reception-scene-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .3rem 1rem;
+  margin-top: .55rem;
+  color: var(--scene-muted);
+  font-size: .74rem;
+}
+.reception-scene-footer a { color: #b5ddd7; }
+@media (max-width: 850px) {
+  .reception-scene-layout { grid-template-columns: minmax(0, 1fr); }
+  .reception-scene-detail dl { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .reception-stage { block-size: clamp(14.5rem, 70vw, 18rem); }
+  .reception-scene-tools .btn { min-inline-size: 2.3rem; padding-inline: .36rem; }
+}

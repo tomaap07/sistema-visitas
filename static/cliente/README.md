@@ -33,6 +33,12 @@ También se publica integrado en https://sistema-visitas-kohl.vercel.app/cliente
 
 Bootstrap 5.3.8 (CSS, licencia MIT) se sirve localmente. Se utilizan tablas responsivas, indicadores de carga, diálogos nativos accesibles, estados vacíos, mensajes de validación y soporte de movimiento reducido. No requiere Node ni compilación.
 
+## Recepción 3D · ES04
+
+El panel utiliza `active_visits` de `GET /api/recepcion/` para mostrar un Caballero por visita activa. La cámara se controla con puntero, toque o botones. Se puede seleccionar un personaje en la escena o desde la lista de visitas para consultar la hora de entrada en Chile y el tiempo transcurrido. Al aumentar la ocupación, el selector permite explorar salas de hasta 16 personajes.
+
+La escena carga bajo demanda con Three.js 0.187.0, distribuido con su [licencia MIT](vendor/LICENSE-three.txt). El modelo usado es [RiggedModel.glb de Plewr](https://plewr.itch.io/3d-hollow-knight-character-model), identificado como CC0 en su ficha. El escenario y las animaciones de recorrido forman parte de Hallow Agenda. Si WebGL no está disponible, la lista mantiene accesible la ficha de cada visita. Una caída de la API conserva la última lectura y activa el aviso de reconexión.
+
 `ambient/` contiene escenario original de Silksong, lluvia animada, criaturas decorativas, cursor y favicon del Caballero. El reproductor ofrece música de Hollow Knight y Needoline de Silksong, volumen y controles de efectos. Los recursos se alojan localmente y el usuario confirmó su autorización; las atribuciones completas están en `docs/ASSET_MANIFEST.md` del backend. La música puede requerir la primera interacción del usuario por las políticas del navegador.
 
 Backend: https://github.com/tomaap07/sistema-visitas

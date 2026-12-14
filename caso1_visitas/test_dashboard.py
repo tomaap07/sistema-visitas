@@ -43,9 +43,9 @@ class ReceptionDashboardTests(APITestCase):
 
     def test_groups_dates_in_santiago_and_counts_older_open_visits(self):
         self.authenticate(self.viewer)
-        self.make_visit()
+        active = self.make_visit()
         self.make_visit(closed=True)
-        self.make_visit(age=9)
+        older = self.make_visit(age=9)
         with patch("caso1_visitas.dashboard.timezone.now", return_value=self.now):
             response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
@@ -54,7 +54,25 @@ class ReceptionDashboardTests(APITestCase):
         self.assertEqual(data["inside"], 2)
         self.assertEqual(len(data["daily"]), 7)
         self.assertEqual(data["daily"][-1], {"date": "2026-12-12", "entries": 2, "closed": 1})
+        self.assertEqual(data["active_visits"], [
+            {"id": older.pk, "entered_at": older.hora_entrada.isoformat()},
+            {"id": active.pk, "entered_at": active.hora_entrada.isoformat()},
+        ])
         self.assertNotContains(response, "12345678-5")
+        self.assertNotContains(response, "Ana")
+
+    def test_active_visits_change_revision_without_changing_daily_totals(self):
+        self.authenticate(self.viewer)
+        visit = self.make_visit()
+        with patch("caso1_visitas.dashboard.timezone.now", return_value=self.now):
+            first = self.client.get(self.url).json()
+            visit.hora_entrada -= timedelta(minutes=5)
+            visit.save(update_fields=["hora_entrada"])
+            changed = self.client.get(self.url, {"since": first["revision"]}).json()
+        self.assertEqual(first["daily"], changed["daily"])
+        self.assertEqual(first["inside"], changed["inside"])
+        self.assertNotEqual(first["active_visits"], changed["active_visits"])
+        self.assertNotEqual(first["revision"], changed["revision"])
 
     def test_validates_period_and_cursor_and_allows_independent_client(self):
         self.authenticate(self.viewer)
@@ -78,6 +96,7 @@ class ReceptionDashboardTests(APITestCase):
             visit.save(update_fields=["hora_salida"])
             closed = self.client.get(self.url, {"since": created["revision"]}).json()
             self.assertEqual(closed["inside"], 0)
+            self.assertEqual(closed["active_visits"], [])
             self.assertEqual(closed["daily"][-1]["closed"], 1)
 
     def test_database_failure_returns_retryable_response(self):

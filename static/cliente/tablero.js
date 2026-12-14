@@ -12,6 +12,7 @@
     const scrollHint = document.getElementById('dashboard-scroll-hint');
     const chart = document.getElementById('dashboard-chart');
     const chartTitle = document.getElementById('dashboard-chart-title');
+    const scene = window.createReceptionScene();
     const grid = document.getElementById('dashboard-grid');
     const bars = document.getElementById('dashboard-bars');
     const range = document.getElementById('dashboard-range');
@@ -134,6 +135,7 @@
           }
           data = received;
           inside.textContent = data.inside;
+          scene.update(data.active_visits);
           drawChart();
         }
         failures = 0;
@@ -174,6 +176,7 @@
       inside.textContent = '—';
       figure.hidden = true;
       bars.replaceChildren();
+      scene.stop();
       panel.hidden = true;
     }
 
@@ -181,6 +184,7 @@
       active = true;
       failures = 0;
       panel.hidden = false;
+      scene.start();
       reload(true);
     }
 

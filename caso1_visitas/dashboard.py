@@ -8,7 +8,7 @@ from time import monotonic, sleep
 from zoneinfo import ZoneInfo
 
 from django.db import close_old_connections
-from django.db.models import Count, Q
+from django.db.models import Case, Count, F, Q, When
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
@@ -33,24 +33,42 @@ def snapshot(days):
     end = datetime.combine(today + timedelta(days=1), time.min, tzinfo=SANTIAGO)
     in_range = Q(hora_entrada__gte=start, hora_entrada__lt=end)
     open_visit = Q(hora_salida__isnull=True)
+    # Keep open visits distinct and group only closed visits by day. Both
+    # views then use one database snapshot even during a concurrent checkout.
     groups = (
         Visita.objects.filter(in_range | open_visit)
-        .annotate(day=TruncDate("hora_entrada", tzinfo=SANTIAGO))
-        .values("day")
-        .annotate(entries=Count("pk", filter=in_range), inside=Count("pk", filter=open_visit))
+        .annotate(
+            day=TruncDate("hora_entrada", tzinfo=SANTIAGO),
+            active_id=Case(When(open_visit, then=F("pk"))),
+            entered_at=Case(When(open_visit, then=F("hora_entrada"))),
+        )
+        .values("day", "active_id", "entered_at")
+        .annotate(entries=Count("pk", filter=in_range))
         .order_by()
     )
-    by_day = {row["day"]: row for row in groups}
-    daily = []
-    for offset in range(days):
-        day = first + timedelta(days=offset)
-        counts = by_day.get(day, {"entries": 0, "inside": 0})
-        daily.append({
-            "date": day.isoformat(),
-            "entries": counts["entries"],
-            "closed": counts["entries"] - counts["inside"],
-        })
-    payload = {"inside": sum(row["inside"] for row in by_day.values()), "daily": daily}
+    daily = {
+        first + timedelta(days=offset): {"entries": 0, "closed": 0}
+        for offset in range(days)
+    }
+    active_visits = []
+    for row in groups:
+        day = row["day"]
+        is_open = row["active_id"] is not None
+        if is_open:
+            active_visits.append({
+                "id": row["active_id"],
+                "entered_at": row["entered_at"].isoformat(),
+            })
+        if day in daily:
+            daily[day]["entries"] += row["entries"]
+            if not is_open:
+                daily[day]["closed"] += row["entries"]
+    active_visits.sort(key=lambda visit: (visit["entered_at"], visit["id"]))
+    payload = {
+        "inside": len(active_visits),
+        "daily": [{"date": day.isoformat(), **counts} for day, counts in daily.items()],
+        "active_visits": active_visits,
+    }
     payload["revision"] = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     return payload
 
