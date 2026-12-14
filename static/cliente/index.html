@@ -5,9 +5,9 @@
   <title>Cliente externo · Hallow Agenda</title>
   <link rel="stylesheet" href="bootstrap.min.css"><link rel="stylesheet" href="cliente.css?v=4">
   <link rel="stylesheet" href="tablero.css?v=5">
-  <link rel="stylesheet" href="recepcion-3d.css?v=1">
+  <link rel="stylesheet" href="recepcion-3d.css?v=2">
   <link rel="stylesheet" href="hallow-controles.css?v=2">
-  <script defer src="config.js?v=2"></script><script defer src="recepcion-3d.js?v=2"></script><script defer src="tablero.js?v=5"></script><script defer src="app.js?v=20261213c"></script>
+  <script defer src="config.js?v=2"></script><script defer src="recepcion-3d.js?v=3"></script><script defer src="tablero.js?v=5"></script><script defer src="app.js?v=20261213c"></script>
   <link rel="icon" type="image/svg+xml" href="ambient/recursos-hollow/favicon.svg">
   <link rel="stylesheet" href="ambient/css/ambiente-v2.css?v=20261213">
   <script defer src="ambient/js/escenario.js?v=20261116"></script>
@@ -82,7 +82,7 @@
             <span class="reception-stage-tag" id="reception-stage-tag" hidden>Entrada y salida</span>
           </div>
           <aside class="reception-scene-detail" aria-label="Ficha de visita">
-            <p id="reception-scene-instructions">Selecciona un Caballero para consultar su visita.</p>
+            <p id="reception-scene-instructions" tabindex="-1">Selecciona un Caballero para consultar su visita.</p>
             <label for="reception-scene-visits" id="reception-scene-label" hidden>Visita activa</label>
             <select class="form-select" id="reception-scene-visits" aria-labelledby="reception-scene-label" hidden></select>
             <dl id="reception-scene-times" hidden>
@@ -91,6 +91,13 @@
             </dl>
             <p class="reception-scene-announcement" id="reception-scene-announcement" role="status"></p>
           </aside>
+        </div>
+        <div class="reception-room-controls" id="reception-room-controls" role="group" aria-label="Escenarios de recepción" hidden>
+          <p id="reception-room-status" role="status" tabindex="-1"></p>
+          <div class="reception-room-buttons">
+            <button type="button" class="btn btn-outline-light btn-sm" id="reception-room-previous">Volver al escenario anterior</button>
+            <button type="button" class="btn btn-primary btn-sm" id="reception-room-next">Ir al siguiente escenario</button>
+          </div>
         </div>
         <footer class="reception-scene-footer">
           <span id="reception-scene-gesture" hidden>Arrastra para girar · Pellizca o usa la rueda para acercar</span>

@@ -35,7 +35,7 @@ Bootstrap 5.3.8 (CSS, licencia MIT) se sirve localmente. Se utilizan tablas resp
 
 ## Recepción 3D · ES04
 
-El panel utiliza `active_visits` de `GET /api/recepcion/` para mostrar un Caballero por visita activa. La cámara se controla con puntero, toque o botones. Se puede seleccionar un personaje en la escena o desde la lista de visitas para consultar la hora de entrada en Chile y el tiempo transcurrido. Al aumentar la ocupación, el selector permite explorar salas de hasta 16 personajes.
+El panel utiliza `active_visits` de `GET /api/recepcion/` para mostrar un Caballero por visita activa. La cámara se controla con puntero, toque o botones. Se puede seleccionar un personaje en la escena o desde la lista de visitas para consultar la hora de entrada en Chile y el tiempo transcurrido. Cada escenario tiene 16 puestos. Al llenarse aparece **Ir al siguiente escenario**. Las altas ocupan el primer escenario con espacio y las visitas que siguen abiertas mantienen su escenario durante la sesión.
 
 La escena carga bajo demanda con Three.js 0.187.0, distribuido con su [licencia MIT](vendor/LICENSE-three.txt). El Caballero usa [RiggedModel.glb de Plewr](https://plewr.itch.io/3d-hollow-knight-character-model), identificado como CC0 en su ficha. La sala combina suelo, muros y pilares del [Modular Dungeon Kit de Kenney](https://opengameart.org/content/modular-dungeon-kit) con un portal diseñado para Hallow Agenda. Las piezas de Kenney se incluyen con su [licencia CC0](modelos/mazmorra/LICENSE-kenney.txt). Si WebGL no está disponible, la lista mantiene accesible la ficha de cada visita. Una caída de la API conserva la última lectura y activa el aviso de reconexión.
 

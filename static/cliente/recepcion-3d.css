@@ -80,6 +80,21 @@
 .reception-scene-detail dd { margin: .14rem 0 0; color: #f3d6a1; font-weight: 700; }
 .reception-scene-detail .reception-scene-announcement { margin: .73rem 0 0; color: #b7e8de; }
 .reception-scene-announcement:empty { display: none; }
+.reception-room-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem .9rem;
+  margin-top: .65rem;
+  padding: .55rem .72rem;
+  border: 1px solid var(--scene-border);
+  border-radius: .6rem;
+  background: #10242b;
+}
+.reception-room-controls p { margin: 0; color: #c4e8df; font-size: .82rem; }
+.reception-room-buttons { display: flex; flex-wrap: wrap; gap: .45rem; }
+.reception-room-buttons button { max-width: 100%; white-space: normal; }
 .reception-scene-footer {
   display: flex;
   justify-content: space-between;
