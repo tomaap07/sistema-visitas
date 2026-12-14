@@ -1,32 +1,39 @@
 import {
   ACESFilmicToneMapping, AmbientLight, Box3, BoxGeometry, CanvasTexture, Color,
-  CylinderGeometry, DirectionalLight, Group, HemisphereLight, Mesh,
+  CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, HemisphereLight, Mesh,
   MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry,
-  PointLight, Raycaster, RingGeometry, Scene, Vector2, Vector3, WebGLRenderer,
+  PointLight, Raycaster, RingGeometry, Scene, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer,
   GLTFLoader, OrbitControls, cloneSkeleton,
-} from './vendor/three-recepcion.min.js';
+} from './vendor/three-recepcion.min.js?v=2';
 
-const door = new Vector3(0, 0, -4.35);
+const door = new Vector3(0, 0, -4.55);
 const aisle = new Vector3(0, 0, -2.95);
 const up = new Vector3(0, 1, 0);
 const cameraTarget = new Vector3(0, 0.55, -0.2);
-const homeOffset = new Vector3(7.2, 6.8, 10.65);
+const homeOffset = new Vector3(7.6, 7.25, 11.25);
 const slots = [-2.9, -1.5, 1.5, 2.9].flatMap(x =>
   [-1.95, -0.55, 0.85, 2.25].map(z => new Vector3(x, 0, z)));
 // Fill the front, then alternate across the central walkway.
 slots.sort((a, b) => b.z - a.z || Math.abs(a.x) - Math.abs(b.x) || a.x - b.x);
 
-function makeRoom(scene) {
+function makeRoom(scene, {wall, floor, detail}) {
   const room = new Group();
-  const stone = new MeshStandardMaterial({color: 0x233c48, roughness: 0.83});
-  const darkStone = new MeshStandardMaterial({color: 0x0e202e, roughness: 0.89});
-  const trim = new MeshStandardMaterial({color: 0x56787d, roughness: 0.61, metalness: 0.25});
-  const warm = new MeshBasicMaterial({color: 0xd7a463});
+  const stone = new MeshStandardMaterial({color: 0x253746, roughness: 0.83});
+  const darkStone = new MeshStandardMaterial({color: 0x101a27, roughness: 0.89});
+  const trim = new MeshStandardMaterial({color: 0x84939e, roughness: 0.64, metalness: 0.21});
+  const bronze = new MeshStandardMaterial({color: 0x907454, roughness: 0.61, metalness: 0.25});
+  const warm = new MeshBasicMaterial({color: 0xddae75});
   const cyan = new MeshBasicMaterial({color: 0x77cfcc});
   const deepCyan = new MeshBasicMaterial({color: 0x31676d});
+  const windowLight = new MeshBasicMaterial({color: 0x4c859c});
+  const windowPane = new MeshStandardMaterial({color: 0x182b40, emissive: 0x1a4761});
   const box = new BoxGeometry(1, 1, 1);
-  const tile = [0x203a45, 0x2b4650, 0x25404a].map(color =>
-    new MeshStandardMaterial({color, roughness: 0.78}));
+
+  for (const [model, tint] of [[wall, 0x748d9c], [floor, 0x658b9c], [detail, 0x7893a3]]) {
+    model.traverse(mesh => {
+      if (mesh.isMesh) mesh.material.color.multiply(new Color(tint));
+    });
+  }
 
   function block(material, x, y, z, width, height, depth, angle = 0) {
     const mesh = new Mesh(box, material);
@@ -37,64 +44,117 @@ function makeRoom(scene) {
     return mesh;
   }
 
-  block(darkStone, 0, -0.58, -0.5, 9.35, 0.48, 8.7);
-  block(trim, 0, -0.32, -0.5, 9.49, 0.09, 8.83);
-  block(stone, 0, -0.19, -0.5, 9.26, 0.22, 8.63);
-  for (let column = 0; column < 9; column++) {
-    for (let row = 0; row < 8; row++) {
-      block(tile[(column * 7 + row * 5 + column * row) % tile.length],
-        column - 4, -0.06, row - 4, 0.98, 0.11, 0.98);
-    }
+  function lancet(width, height) {
+    const shape = new Shape();
+    shape.moveTo(-width, 0);
+    shape.lineTo(width, 0);
+    shape.lineTo(width, height * 0.57);
+    shape.quadraticCurveTo(width, height * 0.77, 0, height);
+    shape.quadraticCurveTo(-width, height * 0.77, -width, height * 0.57);
+    shape.closePath();
+    return new ShapeGeometry(shape, 12);
   }
+
+  block(darkStone, 0, -0.64, -0.7, 9.46, 0.50, 9.1);
+  block(trim, 0, -0.40, -0.7, 9.58, 0.07, 9.23);
+  block(stone, 0, -0.28, -0.7, 9.48, 0.22, 9.14);
+  block(stone, 0, 0.006, -0.53, 1.29, 0.025, 7.44);
+  for (const z of [-2.82, -1.1, 0.65, 2.42]) {
+    const marker = block(deepCyan, 0, 0.021, z, 0.11, 0.009, 0.11);
+    marker.rotation.y = Math.PI / 4;
+  }
+  const windowFrame = lancet(0.285, 1.76);
+  const pane = lancet(0.224, 1.56);
   for (const side of [-1, 1]) {
-    block(deepCyan, side * 4.56, -0.06, -0.5, 0.045, 0.09, 8.25);
-    block(deepCyan, side * 0.65, 0.007, -0.55, 0.024, 0.012, 7.1);
-    block(stone, side * 2.72, 0.14, -4.54, 3.3, 0.28, 0.49);
-    block(darkStone, side * 2.8, 1.2, -4.62, 3.15, 2.35, 0.24);
-    block(trim, side * 2.8, 2.43, -4.62, 3.15, 0.1, 0.29);
-    for (const x of [1.5, 3.75]) {
-      block(trim, side * x, 0.18, -4.29, 0.58, 0.36, 0.54);
-      block(stone, side * x, 1.42, -4.29, 0.34, 2.45, 0.32);
-      block(trim, side * x, 2.69, -4.29, 0.55, 0.19, 0.47);
-      block(cyan, side * x, 2.03, -4.105, 0.095, 0.38, 0.04);
-      block(deepCyan, side * x, 1.74, -4.101, 0.046, 0.15, 0.04);
+    for (const depth of [-2.91, 1.405]) {
+      const tile = floor.clone();
+      tile.position.set(side * 2.35, -0.32, depth);
+      tile.scale.set(1.17, 0.64, 1.076);
+      room.add(tile);
     }
-    block(deepCyan, side * 2.65, 1.24, -4.47, 0.05, 1.16, 0.025);
-    block(warm, side * 2.65, 1.89, -4.46, 0.19, 0.19, 0.03, Math.PI / 4);
-    block(stone, side * 4.17, 0.2, 1.7, 0.6, 0.4, 0.7);
-    block(trim, side * 4.17, 0.46, 1.7, 0.24, 0.19, 0.3);
-    block(warm, side * 4.17, 0.59, 1.7, 0.13, 0.11, 0.15);
+    const wing = wall.clone();
+    wing.position.set(side * 2.88, 0, -5.06);
+    wing.scale.set(0.89, 0.72, 0.70);
+    wing.rotation.y = Math.PI;
+    room.add(wing);
+    for (const x of [side * 2.19, side * 3.61]) {
+      const frame = new Mesh(windowFrame, windowLight);
+      frame.position.set(x, 0.60, -4.207);
+      const glass = new Mesh(pane, windowPane);
+      glass.position.set(x, 0.66, -4.199);
+      room.add(frame, glass);
+      block(trim, x, 1.18, -4.194, 0.032, 1.02, 0.028);
+      block(trim, x, 1.05, -4.192, 0.45, 0.025, 0.028);
+    }
+    const pillar = detail.clone();
+    pillar.position.set(side * 4.25, 0, 0.55);
+    pillar.scale.set(0.34, 0.34, 0.34);
+    room.add(pillar);
+    block(darkStone, side * 4.45, 0.13, -1.07, 0.35, 0.25, 4.1);
+    block(bronze, side * 4.45, 0.27, -1.07, 0.15, 0.035, 4.04);
+    block(deepCyan, side * 0.65, 0.029, -0.55, 0.024, 0.018, 7.05);
+    for (const z of [-3.04, 1.96]) {
+      block(bronze, side * 4.15, 0.21, z, 0.25, 0.40, 0.25);
+      block(warm, side * 4.15, 0.47, z, 0.20, 0.18, 0.20);
+      block(trim, side * 4.15, 0.59, z, 0.26, 0.06, 0.26);
+    }
   }
   const inlay = new RingGeometry(0.29, 0.306, 32);
   const inlayMaterial = new MeshBasicMaterial({color: 0x41656c});
   for (const slot of slots) {
     const ring = new Mesh(inlay, inlayMaterial);
-    ring.position.set(slot.x, 0.013, slot.z);
+    ring.position.set(slot.x, 0.028, slot.z);
     ring.rotation.x = -Math.PI / 2;
     room.add(ring);
   }
 
+  // The outline is shared by the lintel, its inlay and the recessed portal.
+  const spring = 1.47;
+  const opening = 0.92;
+  function arch(width, inset = 0) {
+    const shape = new Shape();
+    shape.moveTo(width, inset);
+    shape.lineTo(width, spring);
+    shape.absarc(0, spring, width, 0, Math.PI, false);
+    shape.lineTo(-width, inset);
+    shape.closePath();
+    return shape;
+  }
+  // The bottom of each frame is open. The extruded jambs terminate at the threshold.
+  function openFrame(outer, inner, depth, material, z) {
+    const shape = new Shape();
+    shape.moveTo(outer, 0.024);
+    shape.lineTo(outer, spring);
+    shape.absarc(0, spring, outer, 0, Math.PI, false);
+    shape.lineTo(-outer, 0.024);
+    shape.lineTo(-inner, 0.024);
+    shape.lineTo(-inner, spring);
+    shape.absarc(0, spring, inner, Math.PI, 0, true);
+    shape.lineTo(inner, 0.024);
+    shape.closePath();
+    const mesh = new Mesh(new ExtrudeGeometry(shape, {
+      depth, steps: 1, curveSegments: 20, bevelEnabled: false,
+    }), material);
+    mesh.position.z = z;
+    room.add(mesh);
+  }
+  openFrame(1.23, opening, 0.56, stone, -4.63);
+  openFrame(1.20, 1.11, 0.036, trim, -4.092);
+  openFrame(1.01, 0.97, 0.04, bronze, -4.091);
   const portal = new MeshStandardMaterial({
-    color: 0x122e3d, emissive: 0x2c8584, emissiveIntensity: 0.42, roughness: 0.85,
+    color: 0x14253c, emissive: 0x357b88, emissiveIntensity: 0.42, roughness: 0.78,
   });
-  block(portal, 0, 1.12, -4.64, 1.98, 2.22, 0.11);
-  block(cyan, 0, 0.019, -4.34, 1.78, 0.025, 0.12);
-  for (const side of [-1, 1]) {
-    block(trim, side * 1.055, 0.79, -4.42, 0.22, 1.58, 0.39);
-    block(cyan, side * 0.916, 0.79, -4.45, 0.028, 1.56, 0.06);
-  }
-  // The voussoirs form the upper half of the door arch.
-  for (let index = 0; index < 13; index++) {
-    const angle = Math.PI * index / 12;
-    block(trim, 1.05 * Math.cos(angle), 1.57 + 1.05 * Math.sin(angle), -4.42,
-      0.25, 0.28, 0.38, angle);
-  }
-  block(warm, 0, 2.78, -4.18, 0.18, 0.18, 0.04, Math.PI / 4);
-  block(trim, 0, -0.52, 3.83, 2.25, 0.12, 0.28);
-  block(deepCyan, 0, -0.315, 3.969, 3.95, 0.029, 0.024);
+  const glass = new Mesh(new ShapeGeometry(arch(opening + 0.01, 0.021), 24), portal);
+  glass.position.z = -4.62;
+  room.add(glass);
+  block(stone, 0, -0.05, -4.48, 2.37, 0.15, 0.94);
+  block(bronze, 0, 0.025, -4.049, 2.25, 0.026, 0.068);
+  block(cyan, 0, 0.027, -4.05, 1.78, 0.032, 0.028);
+  block(warm, 0, 2.655, -4.02, 0.17, 0.17, 0.06, Math.PI / 4);
+  block(trim, 0, -0.46, 3.84, 2.45, 0.10, 0.25);
 
-  const lighting = new PointLight(0x62ecde, 19, 9, 2);
-  lighting.position.set(0, 1.55, -3.65);
+  const lighting = new PointLight(0x67c9e4, 14, 9, 2);
+  lighting.position.set(0, 1.12, -4.29);
   room.add(lighting);
   scene.add(room);
   return portal;
@@ -113,13 +173,27 @@ function makeShadow() {
 }
 
 export async function createScene(viewport, onSelect, onLost) {
-  const url = new URL('./modelos/caballero-plewr.glb', import.meta.url);
-  const { scene: source } = await new GLTFLoader().loadAsync(url.href);
+  const loader = new GLTFLoader();
+  const paths = ['caballero-plewr.glb', 'mazmorra/template-wall-detail-a.glb',
+    'mazmorra/template-floor-layer.glb', 'mazmorra/template-detail.glb'];
+  const loaded = await Promise.allSettled(paths.map(path =>
+    loader.loadAsync(new URL('./modelos/' + path, import.meta.url).href)));
+  const failed = loaded.find(result => result.status === 'rejected');
+  if (failed) {
+    for (const result of loaded) {
+      if (result.status === 'fulfilled') disposeResources(result.value.scene);
+    }
+    throw failed.reason;
+  }
+  const [source, wall, floor, detail] = loaded.map(result => result.value.scene);
   let renderer;
   try {
     renderer = new WebGLRenderer({antialias: true, alpha: true, powerPreference: 'low-power'});
   } catch (error) {
     disposeResources(source);
+    disposeResources(wall);
+    disposeResources(floor);
+    disposeResources(detail);
     throw error;
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
@@ -139,7 +213,7 @@ export async function createScene(viewport, onSelect, onLost) {
   const rim = new DirectionalLight(0x5cdef0, 1.35);
   rim.position.set(-4, 4, -3);
   scene.add(rim);
-  const portal = makeRoom(scene);
+  const portal = makeRoom(scene, {wall, floor, detail});
   const camera = new PerspectiveCamera(39, 1, 0.1, 60);
   const controls = new OrbitControls(camera, canvas);
   controls.target.copy(cameraTarget);
