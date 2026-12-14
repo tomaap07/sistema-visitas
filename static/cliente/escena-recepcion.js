@@ -233,6 +233,9 @@ export async function createScene(viewport, onSelect, onLost) {
   const hitGeometry = new CylinderGeometry(0.45, 0.42, 1.23, 8);
   const hitMaterial = new MeshBasicMaterial({visible: false});
   const silhouette = new MeshBasicMaterial({color: 0x030508});
+  const glowingEyes = new MeshStandardMaterial({
+    color: 0xa9d2ef, emissive: 0xe5f6ff, emissiveIntensity: 1.35, toneMapped: false,
+  });
   const boundingBox = new Box3().setFromObject(source, true);
   const mid = boundingBox.getCenter(new Vector3());
   const unitScale = 1.22 / Math.max(0.01, boundingBox.max.y - boundingBox.min.y);
@@ -248,7 +251,11 @@ export async function createScene(viewport, onSelect, onLost) {
     const group = new Group();
     const pivot = new Group();
     const model = cloneSkeleton(source);
-    if (isHistory) model.traverse(mesh => { if (mesh.isMesh) mesh.material = silhouette; });
+    if (isHistory) {
+      model.traverse(mesh => {
+        if (mesh.isMesh) mesh.material = mesh.material.name === 'eyes' ? glowingEyes : silhouette;
+      });
+    }
     model.position.add(new Vector3(-mid.x, -boundingBox.min.y, -mid.z).multiplyScalar(unitScale));
     model.scale.multiplyScalar(unitScale);
     model.rotation.y = -Math.PI / 2;
@@ -450,7 +457,7 @@ export async function createScene(viewport, onSelect, onLost) {
       disposeResources(source);
       for (const geometry of [shadowGeometry, ringGeometry, hitGeometry]) geometry.dispose();
       shadowMaterial.map.dispose();
-      for (const material of [shadowMaterial, ringMaterial, hitMaterial, silhouette]) material.dispose();
+      for (const material of [shadowMaterial, ringMaterial, hitMaterial, silhouette, glowingEyes]) material.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

@@ -278,7 +278,7 @@
       const current = ++generation;
       showStage('loading', 'Cargando el modelo y la sala…');
       try {
-        const module = await import('./escena-recepcion.js?v=3');
+        const module = await import('./escena-recepcion.js?v=4');
         if (current !== generation) return;
         const created = await module.createScene(viewport, selectVisit, () => {
           if (current !== generation) return;
