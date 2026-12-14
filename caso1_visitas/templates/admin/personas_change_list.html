@@ -1,0 +1,26 @@
+{% extends "admin/change_list.html" %}
+{% block bodyclass %}{{ block.super }} ha-personas{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block content_title %}
+<div class="ha-personas-heading">
+  <div>
+    <h1>Personas</h1>
+    <p>Busca por nombre, apellido o RUT. Abre una ficha para revisar o editar sus datos.</p>
+  </div>
+  <div class="ha-personas-total">
+    <strong>{{ cl.result_count }}</strong>
+    <span>{% if cl.result_count == 1 %}persona{% else %}personas{% endif %}{% if cl.query %} en la búsqueda{% else %} en el registro{% endif %}</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block result_list %}
+  {% if cl.result_count %}
+    {{ block.super }}
+  {% elif cl.query %}
+    <p class="ha-personas-empty">No hay personas que coincidan con la búsqueda.</p>
+  {% else %}
+    <p class="ha-personas-empty">Todavía no hay personas registradas.</p>
+  {% endif %}
+{% endblock %}

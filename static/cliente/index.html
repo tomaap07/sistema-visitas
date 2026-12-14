@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Cliente externo · Hallow Agenda</title>
-  <link rel="stylesheet" href="bootstrap.min.css"><link rel="stylesheet" href="cliente.css?v=4">
+  <link rel="stylesheet" href="bootstrap.min.css"><link rel="stylesheet" href="cliente.css?v=5">
   <link rel="stylesheet" href="tablero.css?v=5">
   <link rel="stylesheet" href="recepcion-3d.css?v=2">
-  <link rel="stylesheet" href="hallow-controles.css?v=2">
-  <script defer src="config.js?v=2"></script><script defer src="recepcion-3d.js?v=5"></script><script defer src="tablero.js?v=5"></script><script defer src="app.js?v=20261213e"></script>
+  <link rel="stylesheet" href="hallow-controles.css?v=3">
+  <script defer src="config.js?v=2"></script><script defer src="recepcion-3d.js?v=5"></script><script defer src="tablero.js?v=5"></script><script defer src="app.js?v=20261214a"></script>
+  <script defer src="reproductor-juego.js?v=1"></script>
   <link rel="icon" type="image/svg+xml" href="ambient/recursos-hollow/favicon.svg">
   <link rel="stylesheet" href="ambient/css/ambiente-v2.css?v=20261213">
   <script defer src="ambient/js/escenario.js?v=20261116"></script>
@@ -19,9 +20,11 @@
   <a class="brand ha-brand-lockup" href="/visitas/" data-site-link><img class="ha-brand-hornet" src="ambient/recursos-hollow/personajes/hornet_idle_1.png" alt="" width="40" height="48"><span>HALLOW AGENDA <span class="ha-section-name" id="section-name">Cliente externo</span></span></a>
   <div class="client-account"><span id="identity"></span><button id="logout" type="button" class="btn btn-outline-light btn-sm" hidden>Cerrar sesión</button></div>
   <nav class="client-nav" id="site-navigation" aria-label="Navegación de recepción" hidden>
-    <a class="btn btn-outline-light btn-sm" href="/visitas/">Registro</a>
-    <a class="btn btn-outline-light btn-sm" href="/cliente/" aria-current="page">Panel en vivo</a>
+    <a class="btn btn-outline-light btn-sm" href="/visitas/" data-site-link id="site-register" hidden>Registro</a>
+    <a class="btn btn-outline-light btn-sm" href="/cliente/" id="site-panel" aria-current="page">Panel en vivo</a>
     <a class="btn btn-outline-light btn-sm" href="/admin/" id="site-admin" hidden>Administración</a>
+    <button class="btn btn-outline-light btn-sm" type="button" id="site-game" data-game-player="https://ported2browser.io/embed/hollow-knight" aria-label="Jugar Hollow Knight" hidden>Jugar</button>
+    <a class="btn btn-primary btn-sm" href="/visitas/nuevo/" id="site-add-visit" hidden>Registrar visita <span aria-hidden="true">↗</span></a>
   </nav>
 </div></header>
 <main class="container py-4">

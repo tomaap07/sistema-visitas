@@ -1,0 +1,9 @@
+{% if user.is_authenticated %}
+  {% if perms.caso1_visitas.view_visita and perms.caso1_visitas.view_persona and perms.caso1_visitas.add_visita and perms.caso1_visitas.add_persona and perms.caso1_visitas.change_persona %}
+    <a class="button button-small" href="{% url 'visita_create' %}">Registrar visita <span aria-hidden="true">↗</span></a>
+  {% endif %}
+  <form method="post" action="{% if request.resolver_match.namespace == 'admin' %}{% url 'admin:logout' %}{% else %}{% url 'visita_logout' %}{% endif %}">
+    {% csrf_token %}
+    <button class="button button-small button-secondary" type="submit">Cerrar sesión</button>
+  </form>
+{% endif %}

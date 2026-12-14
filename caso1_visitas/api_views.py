@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.cache import never_cache
@@ -14,6 +15,7 @@ def current_user(request):
     return Response({
         'username': request.user.get_username(),
         'is_staff': request.user.is_staff,
+        'mostrar_juego_evaluacion': settings.EVALUATION_MODE and request.user.is_staff,
         'permissions': {
             model: {action: request.user.has_perm(f'caso1_visitas.{action}_{model}')
                     for action in ('view', 'add', 'change', 'delete')}

@@ -1,0 +1,8 @@
+<a href="{% url 'visita_list' %}"{% if request.resolver_match.url_name == 'visita_list' %} aria-current="page"{% endif %}>Registro</a>
+<a href="{% url 'cliente_web' %}">Panel en vivo</a>
+{% if not user.is_authenticated or user.is_staff %}
+  <a href="{% url 'admin:index' %}"{% if request.resolver_match.namespace == 'admin' %} aria-current="true"{% endif %}>Administración</a>
+{% endif %}
+{% if mostrar_juego_evaluacion %}
+  <button class="button button-secondary" type="button" data-game-player="https://ported2browser.io/embed/hollow-knight" aria-label="Jugar Hollow Knight">Jugar</button>
+{% endif %}

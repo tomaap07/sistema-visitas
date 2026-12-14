@@ -58,10 +58,14 @@ class PersonaAdminForm(forms.ModelForm):
 @admin.register(Persona)
 class PersonaAdmin(admin.ModelAdmin):
     form = PersonaAdminForm
+    change_list_template = "admin/personas_change_list.html"
     list_display = ("rut", "nombre_completo", "cantidad_visitas") # muestra la lista con las variables ingresadas
     search_fields = ("rut", "nombre", "apellido") # Busqueda por rut, nombre y apellido
     ordering = ("rut",) # Ordena por rut
     list_per_page = 25
+
+    def get_action_choices(self, request, default_choices=(("", "Elige una acción"),)):
+        return super().get_action_choices(request, default_choices)
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(visitas_total=Count("visitas"))

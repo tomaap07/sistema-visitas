@@ -59,7 +59,7 @@ body > header { background: #0d1d20e8; }
   .client-header { gap: 8px; }
   .client-account { order: 1; }
   .client-nav { order: 2; flex-basis: 100%; gap: 6px; }
-  .client-nav a { flex: 1; }
+  .client-nav :is(a, button) { flex: 1 0 max-content; }
   .btn { min-height: 44px; }
   .client-nav a { display: inline-flex; justify-content: center; align-items: center; }
   .form-control, .form-select { min-height: 44px; font-size: 16px; }

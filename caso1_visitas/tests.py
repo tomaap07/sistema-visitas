@@ -49,6 +49,16 @@ class DatosAdministradosVisiblesTests(TestCase):
             self.client.force_login(reader)
             self.assertNotContains(self.client.get(url), player)
 
+    def test_people_admin_keeps_search_actions_and_main_navigation(self):
+        url = reverse("admin:caso1_visitas_persona_changelist")
+        response = self.client.get(url)
+        self.assertContains(response, 'class="ha-personas-heading"')
+        self.assertContains(response, "Aplicar")
+        self.assertContains(response, reverse("cliente_web"))
+        self.assertContains(response, "12345678-5")
+        filtered = self.client.get(url, {"q": "una persona que no existe"})
+        self.assertContains(filtered, "No hay personas que coincidan con la búsqueda.")
+
     def test_cambios_de_persona_administrada_aparecen_en_detalle(self):
         self.persona.nombre = "Beatriz"
         self.persona.save(update_fields=["nombre"])

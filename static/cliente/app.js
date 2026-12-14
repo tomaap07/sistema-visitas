@@ -10,7 +10,10 @@
   const base = (embedded ? location.origin : window.HALLOW_CONFIG.apiBase).replace(/\/$/, '');
   const sessionLogin = '/visitas/acceso/?next=/cliente/';
   const productionClient = !embedded && base === 'https://sistema-visitas-kohl.vercel.app';
-  document.querySelector('[data-site-link]').href = base + '/visitas/';
+  for (const link of document.querySelectorAll('[data-site-link]')) link.href = base + '/visitas/';
+  $('site-admin').href = base + '/admin/';
+  $('site-add-visit').href = base + '/visitas/nuevo/';
+  if (!embedded) $('site-panel').href = '/';
   $('evaluation-note').hidden = embedded || !window.HALLOW_CONFIG.evaluation;
   $('evaluation-alternative').hidden = !productionClient;
   let access = null, refresh = null, refreshing = null, version = 0;
@@ -170,8 +173,13 @@
     const me=await request('/api/me/');permissions=me.permissions;$('identity').textContent=me.username;
     $('login-panel').hidden=$('session-panel').hidden=true;
     $('workspace').hidden=$('logout').hidden=false;
-    $('site-navigation').hidden=!embedded;
+    $('site-navigation').hidden=false;
+    const canReadRegister = permissions.persona?.view && permissions.visita?.view;
+    $('site-register').hidden = !canReadRegister;
+    $('site-add-visit').hidden = !(canReadRegister && permissions.visita.add &&
+      permissions.persona.add && permissions.persona.change);
     $('site-admin').hidden=!me.is_staff;
+    $('site-game').hidden=!me.mostrar_juego_evaluacion;
     if (permissions.visita?.view) dashboard.start();
     await load();
   }

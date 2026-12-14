@@ -1,6 +1,6 @@
 /* Control appearance shared by reception, administration and the web client. */
 body.ha-controls :is(.button, .btn, .ha-hero-button, .site-pages a, .client-nav a, .ha-admin-nav a, .ha-actions a,
-  .submit-row input, .submit-row a.deletelink, .object-tools a, .actions button) {
+  .submit-row input, .submit-row a.deletelink, .object-tools a, .actions button, #toolbar input[type="submit"]) {
   display: inline-flex; justify-content: center; align-items: center; gap: .5rem;
   min-height: 44px; box-sizing: border-box; padding: 8px 14px;
   border: 1px solid var(--control-edge, #77948f); border-radius: 7px;
@@ -15,11 +15,11 @@ body.ha-controls :is(.button:not(.button-secondary), .btn-primary, .ha-hero-butt
 body.ha-controls :is(.btn-danger, .btn-outline-danger, .deletelink) {
   --control-fill: #452a30; --control-edge: #bd7d89; --control-ink: #ffe7eb; --control-hover: #683644;
 }
-body.ha-controls :is(.site-pages a, .client-nav a, .ha-admin-nav a)[aria-current="page"] {
+body.ha-controls :is(.site-pages a, .client-nav a, .ha-admin-nav a)[aria-current]:not([aria-current="false"]) {
   --control-fill: #25423f; --control-edge: #c7a777; --control-ink: #f1d4a6;
 }
 body.ha-controls :is(.button, .btn, .ha-hero-button, .site-pages a, .client-nav a, .ha-admin-nav a, .ha-actions a,
-  .submit-row input, .submit-row a.deletelink, .object-tools a, .actions button):hover {
+  .submit-row input, .submit-row a.deletelink, .object-tools a, .actions button, #toolbar input[type="submit"]):hover {
   background: var(--control-hover, #365552); border-color: var(--control-edge, #77948f);
 }
 body.ha-controls :is(a, button, input[type="submit"]):focus-visible { outline: 2px solid #eac894; outline-offset: 3px; }
@@ -29,5 +29,40 @@ body.ha-controls :is(button, input):disabled { cursor: default; opacity: .64; }
 .ha-brand-lockup .ha-brand-hornet { width: 40px; height: 48px; flex: 0 0 40px; object-fit: contain; }
 .navbar-brand.ha-brand-lockup { height: auto; min-height: 52px; padding-block: 2px; white-space: normal; }
 @media (max-width: 760px) {
-  body.ha-controls :is(.site-pages a, .client-nav a, .ha-admin-nav a) { padding-inline: 4px; font-size: .75rem; }
+  body.ha-controls :is(.site-pages a, .site-pages button, .client-nav a, .client-nav button, .ha-admin-nav a) { padding-inline: 4px; font-size: .75rem; }
 }
+
+body.ha-controls .ha-game-window {
+  width: min(54rem, calc(100% - 1.5rem));
+  height: min(37rem, 82dvh);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #627f81;
+  border-radius: .75rem;
+  background: #0b1820;
+  color: #edf6ef;
+  box-shadow: 0 20px 75px #0009;
+}
+.ha-game-window::backdrop { background: #030910bd; }
+.ha-game-surface {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  background: #0b1820;
+}
+.ha-game-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding: .5rem .65rem;
+  border-bottom: 1px solid #446063;
+}
+.ha-game-tools h2 { flex: 1 0 auto; margin: 0; color: #f0eee5; font: 700 1rem Georgia, serif; }
+.ha-game-tools button { white-space: normal; }
+.ha-game-surface iframe { display: block; width: 100%; height: 100%; border: 0; }
+.ha-game-surface:fullscreen { width: 100vw; height: 100vh; }
+body.ha-controls .ha-game-window.ha-game-expanded { width: calc(100% - .5rem); height: calc(100dvh - .5rem); }
