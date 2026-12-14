@@ -296,14 +296,16 @@ export async function createScene(viewport, onSelect, onLost) {
     const path = [character.group.position.clone(), ...points];
     const lengths = path.slice(1).map((point, index) => point.distanceTo(path[index]));
     const total = lengths.reduce((sum, length) => sum + length, 0);
-    character.movement = {path, lengths, total, start: performance.now(), exiting};
+    character.movement = {path, lengths, total, lastFrame: performance.now(), distance: 0, exiting};
   }
 
   function advance(character, now) {
     const movement = character.movement;
     if (!movement) return false;
-    const {path, lengths, total, start, exiting} = movement;
-    const distance = motion.matches ? total : (now - start) * 0.0039;
+    const {path, lengths, total, exiting} = movement;
+    movement.distance += Math.min(50, Math.max(0, now - movement.lastFrame)) * 0.0039;
+    movement.lastFrame = now;
+    const distance = movement.distance;
     if (distance >= total) {
       character.group.position.copy(path.at(-1));
       character.group.rotation.y = 0.23;
@@ -324,7 +326,7 @@ export async function createScene(viewport, onSelect, onLost) {
     character.group.position.lerpVectors(origin, destination, (distance - covered) / lengths[index]);
     character.group.rotation.y = Math.atan2(destination.x - origin.x, destination.z - origin.z);
     const stride = distance * 10;
-    character.pivot.position.y = Math.abs(Math.sin(stride)) * 0.058;
+    character.pivot.position.y = motion.matches ? 0 : Math.abs(Math.sin(stride)) * 0.058;
     character.legs.forEach(({bone, rest}, side) => {
       bone.quaternion.copy(rest);
       bone.rotateZ(Math.sin(stride + side * Math.PI) * 0.53);
@@ -355,7 +357,7 @@ export async function createScene(viewport, onSelect, onLost) {
     for (const [id, character] of characters) {
       if (wanted.has(id)) continue;
       characters.delete(id);
-      if (previous?.has(id) && !current.has(id) && !motion.matches) {
+      if (previous?.has(id) && !current.has(id)) {
         character.ring.visible = false;
         const lane = new Vector3(0, 0, character.group.position.z);
         animate(character, [lane, aisle, door], true);
@@ -371,7 +373,7 @@ export async function createScene(viewport, onSelect, onLost) {
       occupied.add(slot);
       const character = makeCharacter(id, slot, isHistory);
       characters.set(id, character);
-      if (previous && !previous.has(id) && !motion.matches) {
+      if (previous && !previous.has(id)) {
         character.group.position.copy(door);
         animate(character, [aisle, new Vector3(0, 0, slots[slot].z), slots[slot]], false);
       }
