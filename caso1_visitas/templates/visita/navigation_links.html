@@ -4,5 +4,5 @@
   <a href="{% url 'admin:index' %}"{% if request.resolver_match.namespace == 'admin' %} aria-current="true"{% endif %}>Administración</a>
 {% endif %}
 {% if mostrar_juego_evaluacion %}
-  <button class="button button-secondary" type="button" data-game-player="https://ported2browser.io/embed/hollow-knight" aria-label="Jugar Hollow Knight">Jugar</button>
+  <button class="button button-secondary" type="button" data-game-player="https://browsergames.ported2browser.app/games/hollow-knight/" aria-label="Jugar Hollow Knight">Jugar</button>
 {% endif %}

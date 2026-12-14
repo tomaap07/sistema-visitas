@@ -37,7 +37,7 @@ class DatosAdministradosVisiblesTests(TestCase):
 
     def test_game_player_link_only_for_staff_in_evaluation(self):
         url = reverse("visita_list")
-        player = "https://ported2browser.io/embed/hollow-knight"
+        player = "https://browsergames.ported2browser.app/games/hollow-knight/"
         with override_settings(EVALUATION_MODE=False):
             self.assertNotContains(self.client.get(url), player)
         with override_settings(EVALUATION_MODE=True):
