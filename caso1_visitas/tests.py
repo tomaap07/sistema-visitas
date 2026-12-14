@@ -54,6 +54,7 @@ class DatosAdministradosVisiblesTests(TestCase):
         response = self.client.get(url)
         self.assertContains(response, 'class="ha-personas-heading"')
         self.assertContains(response, "Aplicar")
+        self.assertContains(response, "Elige una acción")
         self.assertContains(response, reverse("cliente_web"))
         self.assertContains(response, "12345678-5")
         filtered = self.client.get(url, {"q": "una persona que no existe"})

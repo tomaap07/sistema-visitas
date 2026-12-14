@@ -64,8 +64,10 @@ class PersonaAdmin(admin.ModelAdmin):
     ordering = ("rut",) # Ordena por rut
     list_per_page = 25
 
-    def get_action_choices(self, request, default_choices=(("", "Elige una acción"),)):
-        return super().get_action_choices(request, default_choices)
+    def get_action_choices(self, request, default_choices=None, **kwargs):
+        if default_choices is None:
+            default_choices = [("", "Elige una acción")]
+        return super().get_action_choices(request, default_choices, **kwargs)
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(visitas_total=Count("visitas"))
