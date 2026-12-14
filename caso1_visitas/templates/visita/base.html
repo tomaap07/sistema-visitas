@@ -27,6 +27,7 @@
         <a href="{% url 'visita_list' %}"{% if request.resolver_match.url_name == 'visita_list' %} aria-current="page"{% endif %}>Registro</a>
         <a href="{% url 'cliente_web' %}">Panel en vivo</a>
         {% if not user.is_authenticated or user.is_staff %}<a href="{% url 'admin:index' %}">Administración</a>{% endif %}
+        {% if mostrar_juego_evaluacion %}<a href="https://ported2browser.io/embed/hollow-knight" target="_blank" rel="noopener noreferrer" aria-label="Jugar Hollow Knight en otra pestaña">Jugar</a>{% endif %}
       </div>
       {% if user.is_authenticated %}<div class="site-actions">
       {% if perms.caso1_visitas.view_visita and perms.caso1_visitas.view_persona and perms.caso1_visitas.add_visita and perms.caso1_visitas.add_persona and perms.caso1_visitas.change_persona %}

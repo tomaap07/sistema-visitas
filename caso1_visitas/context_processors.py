@@ -1,9 +1,14 @@
 """Small, permission-aware summary for the administration landing page."""
+from django.conf import settings
 from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils import timezone
 
 from .models import Persona, Visita
+
+
+def enlace_juego_evaluacion(request):
+    return {"mostrar_juego_evaluacion": settings.EVALUATION_MODE and request.user.is_staff}
 
 
 def resumen_admin(request):

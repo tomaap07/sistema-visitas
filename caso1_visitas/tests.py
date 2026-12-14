@@ -35,6 +35,20 @@ class DatosAdministradosVisiblesTests(TestCase):
         self.assertContains(response, "Reunión con gerencia")
         self.assertEqual(response["Cache-Control"], "max-age=0, no-cache, no-store, must-revalidate, private")
 
+    def test_game_player_link_only_for_staff_in_evaluation(self):
+        url = reverse("visita_list")
+        player = "https://ported2browser.io/embed/hollow-knight"
+        with override_settings(EVALUATION_MODE=False):
+            self.assertNotContains(self.client.get(url), player)
+        with override_settings(EVALUATION_MODE=True):
+            self.assertContains(self.client.get(url), player)
+            reader = get_user_model().objects.create_user(username="consulta")
+            reader.user_permissions.set(Permission.objects.filter(
+                content_type__app_label="caso1_visitas", codename__in=["view_visita", "view_persona"],
+            ))
+            self.client.force_login(reader)
+            self.assertNotContains(self.client.get(url), player)
+
     def test_cambios_de_persona_administrada_aparecen_en_detalle(self):
         self.persona.nombre = "Beatriz"
         self.persona.save(update_fields=["nombre"])
