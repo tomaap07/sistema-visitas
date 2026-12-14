@@ -83,6 +83,18 @@ class ConexionBaseDeDatosTests(TestCase):
         visita = Visita.objects.get()
         self.assertContains(self.client.get(reverse('visita_detail', args=[visita.pk])), 'Reunion')
 
+    def test_register_combines_date_with_time_only_input(self):
+        self.client.force_login(get_user_model().objects.create_superuser(username="recepcion"))
+        url = reverse("visita_create")
+        self.assertContains(self.client.get(url), 'type="time"')
+        response = self.client.post(url, {
+            "nombre": "Ana", "apellido": "Perez", "rut": "12345678-5",
+            "motivo_visita": "Reunion", "fecha": "2026-10-13", "hora_entrada": "10:30",
+        })
+        self.assertRedirects(response, reverse("visita_list"))
+        entered = timezone.localtime(Visita.objects.get().hora_entrada)
+        self.assertEqual(entered.isoformat(timespec="minutes"), "2026-10-13T10:30-03:00")
+
     def test_admin_and_api_pages_render(self):
         admin = get_user_model().objects.create_superuser(username='adminprueba', password='prueba')
         self.client.force_login(admin)

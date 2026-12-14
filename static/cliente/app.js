@@ -222,10 +222,70 @@
   $('refresh').addEventListener('click',()=>{notice('');load();});
   $('search').addEventListener('input',render);
   document.querySelectorAll('[data-resource]').forEach(b=>b.addEventListener('click',()=>{resource=b.dataset.resource;$('search').value='';render();}));
-  const localInput = value => {
-    if(!value) return '';
-    const date=new Date(value);return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  };
+  const santiagoClock = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+  const dayLength = 86_400_000;
+  const calendarDay = date => Date.parse(date + 'T00:00:00Z');
+  function visitClock(value) {
+    if (!value) return {};
+    const fields = Object.fromEntries(santiagoClock.formatToParts(new Date(value))
+      .map(({type, value}) => [type, value]));
+    return {date: `${fields.year}-${fields.month}-${fields.day}`, time: `${fields.hour}:${fields.minute}`};
+  }
+
+  function visitFields(row) {
+    const entered = visitClock(row?.hora_entrada);
+    const exited = visitClock(row?.hora_salida);
+    field('fecha', 'Fecha de la visita', 'date', row?.fecha);
+    const entry = field('hora_entrada', 'Hora de entrada (Chile)', 'time', entered.time);
+    const exit = field('hora_salida', 'Hora de salida (opcional, Chile)', 'time', exited.time, false);
+    const offset = field('salida_dias', 'Días después de la entrada', 'number',
+      exited.date ? (calendarDay(exited.date) - calendarDay(entered.date)) / dayLength : 0, false);
+    offset.min = '0';
+    offset.step = '1';
+    let manualOffset = Boolean(exited.date);
+    const updateExitDay = () => {
+      offset.parentElement.hidden = !exit.value;
+      offset.disabled = !exit.value;
+      if (!manualOffset && exit.value && entry.value) {
+        offset.value = exit.value < entry.value ? '1' : '0';
+      }
+    };
+    offset.addEventListener('input', () => { manualOffset = true; });
+    entry.addEventListener('input', updateExitDay);
+    exit.addEventListener('input', updateExitDay);
+    updateExitDay();
+  }
+
+  function visitDateTimes(data, row) {
+    const entered = visitClock(row?.hora_entrada);
+    const exited = visitClock(row?.hora_salida);
+    const date = row?.fecha === data.fecha && entered.date ? entered.date : data.fecha;
+    const entry = data.hora_entrada;
+    const exit = data.hora_salida;
+    const offset = Number(data.salida_dias ?? 0);
+    const exitDay = new Date(calendarDay(date) + offset * dayLength);
+    if (exit && (!Number.isSafeInteger(offset) || offset < 0 ||
+      !Number.isFinite(exitDay.getTime()) || exitDay.getUTCFullYear() > 9999)) {
+      throw new Error('Indica una cantidad de días válida para la salida.');
+    }
+    if (exit && offset === 0 && exit < entry && (entry !== entered.time || exit !== exited.time)) {
+      throw new Error('La salida es anterior a la entrada. Si la visita pasó la medianoche, indica un día después de la entrada.');
+    }
+    // Preserve the original offset and seconds when an existing time wasn't edited.
+    data.hora_entrada = entered.date === date && entered.time === entry
+      ? row.hora_entrada : `${date}T${entry}`;
+    if (exit) {
+      const exitDate = exitDay.toISOString().slice(0, 10);
+      data.hora_salida = exited.date === exitDate && exited.time === exit
+        ? row.hora_salida : `${exitDate}T${exit}`;
+    } else {
+      data.hora_salida = null;
+    }
+    delete data.salida_dias;
+  }
   function field(name,label,type,value='',required=true) {
     const box=document.createElement('div');box.className='mb-3';
     const text=document.createElement('label');text.htmlFor='field-'+name;text.className='form-label';text.textContent=label;
@@ -248,8 +308,7 @@
       field('nombre','Nombre','text',row?.nombre);field('apellido','Apellido','text',row?.apellido);
     } else {
       field('persona','Persona','select',row?.persona);field('motivo_visita','Motivo de la visita','textarea',row?.motivo_visita);
-      field('fecha','Fecha solicitada','date',row?.fecha);field('hora_entrada','Hora de entrada (hora local)','datetime-local',localInput(row?.hora_entrada));
-      field('hora_salida','Hora de salida (opcional, hora local)','datetime-local',localInput(row?.hora_salida),false);
+      visitFields(row);
     }
     if(readonly) $('fields').querySelectorAll('input,textarea,select').forEach(input=>input.disabled=true);
     $('editor').showModal();
@@ -259,9 +318,11 @@
   $('record-form').addEventListener('submit',async event=>{
     event.preventDefault();if(writing)return;writing=true;$('save').disabled=$('cancel').disabled=true;$('form-error').hidden=true;
     const data=Object.fromEntries(new FormData(event.target));
-    if(resource==='visitas') for(const name of ['hora_entrada','hora_salida']) data[name]=data[name]?new Date(data[name]).toISOString():null;
     const path='/api/'+resource+'/'+(editing?encodeURIComponent(editing.rut??editing.id)+'/':'');
-    try {await request(path,{method:editing?'PATCH':'POST',data});$('editor').close();notice('Registro guardado.');await load();}
+    try {
+      if (resource === 'visitas') visitDateTimes(data, editing);
+      await request(path,{method:editing?'PATCH':'POST',data});$('editor').close();notice('Registro guardado.');await load();
+    }
     catch(error){$('form-error').textContent=error.message;$('form-error').hidden=false;}
     finally{writing=false;$('save').disabled=$('cancel').disabled=false;}
   });

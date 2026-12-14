@@ -21,8 +21,8 @@
     const entry = element('scene-entry');
     const elapsed = element('scene-elapsed');
     const announcement = element('scene-announcement');
-    const dateFormat = new Intl.DateTimeFormat('es-CL', {
-      dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Santiago',
+    const timeFormat = new Intl.DateTimeFormat('es-CL', {
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Santiago',
     });
     const roomSize = 16;
     let scene, visitMap, selectedId, active, interval;
@@ -53,7 +53,7 @@
       selector.value = visit ? String(selectedId) : '';
       times.hidden = !visit;
       if (visit) {
-        entry.textContent = dateFormat.format(visit.enteredAt);
+        entry.textContent = timeFormat.format(visit.enteredAt);
         updateElapsed();
       }
       scene?.highlight(selectedId);

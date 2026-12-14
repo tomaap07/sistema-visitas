@@ -1,7 +1,22 @@
 # Dependencias y validadores usados por el formulario.
 from django import forms
+from django.utils.dateparse import parse_date, parse_datetime, parse_time
 from .models import Persona, Visita
 from .validators import normalizar_rut, validar_nombre
+
+
+class HoraEntradaInput(forms.TimeInput):
+    input_type = "time"
+
+    def format_value(self, value):
+        if isinstance(value, str) and "T" in value:
+            try:
+                parsed = parse_datetime(value)
+            except ValueError:
+                parsed = None
+            if parsed:
+                value = parsed.time()
+        return super().format_value(value)
 
 
 # Formulario de recepción para registrar una visita y su persona.
@@ -61,15 +76,23 @@ class VisitaForm(forms.ModelForm):
                 'type': 'date',
                 'class': 'w-full rounded-xl border border-orange-200 bg-white/80 px-3 py-2.5 text-stone-950 shadow-sm outline-none transition duration-200 hover:border-orange-300 focus:border-orange-600 focus:bg-white focus:ring-4 focus:ring-orange-100',
             }),
-            'hora_entrada': forms.DateTimeInput(attrs={
-                'type': 'datetime-local',
-                'class': 'w-full rounded-xl border border-orange-200 bg-white/80 px-3 py-2.5 text-stone-950 shadow-sm outline-none transition duration-200 hover:border-orange-300 focus:border-orange-600 focus:bg-white focus:ring-4 focus:ring-orange-100',
-            }),
+            'hora_entrada': HoraEntradaInput(format="%H:%M"),
         }
 
     # Carga los datos de la persona al editar desde una interfaz autorizada.
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, data=None, *args, **kwargs):
+        if data is not None:
+            date = data.get("fecha", "")
+            clock = data.get("hora_entrada", "")
+            try:
+                is_time = parse_time(clock) is not None
+                is_date = parse_date(date) is not None
+            except ValueError:
+                is_time = is_date = False
+            if is_time and is_date:
+                data = data.copy()
+                data["hora_entrada"] = f"{date}T{clock}"
+        super().__init__(data, *args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs['class'] = 'field-input'
         if self.instance and self.instance.pk:
