@@ -127,3 +127,31 @@ class ReceptionDashboardTests(APITestCase):
             response = self.client.get(self.url)
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response["Retry-After"], "30")
+
+    def test_history_paginates_completed_visits_and_limits_person_data(self):
+        url = self.url + "historial/"
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.authenticate(self.no_permission)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.authenticate(self.viewer)
+        ended = [self.make_visit(age=day, closed=True) for day in range(18)]
+        self.make_visit()
+        scheduled = self.make_visit()
+        scheduled.hora_salida = self.now + timedelta(hours=1)
+        scheduled.save(update_fields=["hora_salida"])
+        with patch("caso1_visitas.dashboard.timezone.now", return_value=self.now):
+            first = self.client.get(url)
+            second = self.client.get(url, {"page": 2})
+        self.assertEqual(first.status_code, 200)
+        self.assertIn("no-store", first["Cache-Control"])
+        self.assertEqual(first.json()["count"], 18)
+        self.assertEqual(len(first.json()["results"]), 16)
+        self.assertEqual([row["id"] for row in second.json()["results"]], [v.pk for v in ended[16:]])
+        self.assertEqual(first.json()["results"][0]["name"], "")
+        self.viewer.user_permissions.add(Permission.objects.get(
+            codename="view_persona", content_type__app_label="caso1_visitas",
+        ))
+        with patch("caso1_visitas.dashboard.timezone.now", return_value=self.now):
+            named = self.client.get(url)
+        self.assertEqual(named.json()["results"][0]["name"], "Ana Pérez")
+        self.assertNotContains(named, self.person.rut)

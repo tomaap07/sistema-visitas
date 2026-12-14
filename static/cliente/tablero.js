@@ -12,7 +12,7 @@
     const scrollHint = document.getElementById('dashboard-scroll-hint');
     const chart = document.getElementById('dashboard-chart');
     const chartTitle = document.getElementById('dashboard-chart-title');
-    const scene = window.createReceptionScene();
+    const scene = window.createReceptionScene(request);
     const grid = document.getElementById('dashboard-grid');
     const bars = document.getElementById('dashboard-bars');
     const range = document.getElementById('dashboard-range');

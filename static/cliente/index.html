@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="tablero.css?v=5">
   <link rel="stylesheet" href="recepcion-3d.css?v=2">
   <link rel="stylesheet" href="hallow-controles.css?v=3">
-  <script defer src="config.js?v=2"></script><script defer src="recepcion-3d.js?v=5"></script><script defer src="tablero.js?v=5"></script><script defer src="app.js?v=20261214a"></script>
+  <script defer src="config.js?v=2"></script><script defer src="recepcion-3d.js?v=6"></script><script defer src="tablero.js?v=6"></script><script defer src="app.js?v=20261214a"></script>
   <script defer src="reproductor-juego.js?v=1"></script>
   <link rel="icon" type="image/svg+xml" href="ambient/recursos-hollow/favicon.svg">
   <link rel="stylesheet" href="ambient/css/ambiente-v2.css?v=20261213">
@@ -67,12 +67,13 @@
       <section class="reception-scene" id="reception-scene" aria-labelledby="reception-scene-title">
         <div class="reception-scene-heading">
           <h3 id="reception-scene-title">Recepción 3D</h3>
-          <div class="reception-scene-tools" id="reception-scene-tools" role="group" aria-label="Controles de cámara" hidden>
+          <div class="reception-scene-tools" id="reception-scene-tools" role="group" aria-label="Controles de la sala" hidden>
             <button type="button" class="btn btn-outline-light btn-sm" data-camera="closer" aria-label="Acercar cámara">+</button>
             <button type="button" class="btn btn-outline-light btn-sm" data-camera="farther" aria-label="Alejar cámara">−</button>
             <button type="button" class="btn btn-outline-light btn-sm" data-camera="left" aria-label="Girar cámara a la izquierda">↶</button>
             <button type="button" class="btn btn-outline-light btn-sm" data-camera="right" aria-label="Girar cámara a la derecha">↷</button>
             <button type="button" class="btn btn-outline-light btn-sm" data-camera="reset">Restablecer vista</button>
+            <button type="button" class="btn btn-outline-light btn-sm" id="reception-history-toggle" aria-pressed="false">Filtrar visitas anteriores</button>
           </div>
         </div>
         <div class="reception-scene-layout">
@@ -93,7 +94,15 @@
               <div><dt>Tiempo dentro</dt><dd id="reception-scene-elapsed"></dd></div>
               <div id="reception-scene-scheduled" hidden><dt>Salida programada (Chile)</dt><dd id="reception-scene-exit"></dd></div>
             </dl>
+            <dl id="reception-history-details" hidden>
+              <div id="reception-history-person-row" hidden><dt>Persona</dt><dd id="reception-history-person"></dd></div>
+              <div><dt>Motivo</dt><dd id="reception-history-reason"></dd></div>
+              <div><dt>Entrada</dt><dd id="reception-history-entry"></dd></div>
+              <div><dt>Salida</dt><dd id="reception-history-exit"></dd></div>
+              <div><dt>Tiempo de visita</dt><dd id="reception-history-duration"></dd></div>
+            </dl>
             <p class="reception-scene-announcement" id="reception-scene-announcement" role="status"></p>
+            <button type="button" class="btn btn-outline-light btn-sm" id="reception-history-retry" hidden>Reintentar historial</button>
           </aside>
         </div>
         <div class="reception-room-controls" id="reception-room-controls" role="group" aria-label="Escenarios de recepción" hidden>

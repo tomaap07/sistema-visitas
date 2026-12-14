@@ -232,6 +232,7 @@ export async function createScene(viewport, onSelect, onLost) {
   const ringMaterial = new MeshBasicMaterial({color: new Color(0xf7c978)});
   const hitGeometry = new CylinderGeometry(0.45, 0.42, 1.23, 8);
   const hitMaterial = new MeshBasicMaterial({visible: false});
+  const silhouette = new MeshBasicMaterial({color: 0x030508});
   const boundingBox = new Box3().setFromObject(source, true);
   const mid = boundingBox.getCenter(new Vector3());
   const unitScale = 1.22 / Math.max(0.01, boundingBox.max.y - boundingBox.min.y);
@@ -243,10 +244,11 @@ export async function createScene(viewport, onSelect, onLost) {
   let visible = true;
   let disposed = false;
 
-  function makeCharacter(id, slot) {
+  function makeCharacter(id, slot, isHistory) {
     const group = new Group();
     const pivot = new Group();
     const model = cloneSkeleton(source);
+    if (isHistory) model.traverse(mesh => { if (mesh.isMesh) mesh.material = silhouette; });
     model.position.add(new Vector3(-mid.x, -boundingBox.min.y, -mid.z).multiplyScalar(unitScale));
     model.scale.multiplyScalar(unitScale);
     model.rotation.y = -Math.PI / 2;
@@ -341,7 +343,7 @@ export async function createScene(viewport, onSelect, onLost) {
     }
   }
 
-  function sync(ids, previous, current) {
+  function sync(ids, previous, current, isHistory = false) {
     const wanted = new Set(ids);
     for (const [id, character] of characters) {
       if (wanted.has(id)) continue;
@@ -360,7 +362,7 @@ export async function createScene(viewport, onSelect, onLost) {
       if (characters.has(id)) continue;
       const slot = slots.findIndex((_, index) => !occupied.has(index));
       occupied.add(slot);
-      const character = makeCharacter(id, slot);
+      const character = makeCharacter(id, slot, isHistory);
       characters.set(id, character);
       if (previous && !previous.has(id) && !motion.matches) {
         character.group.position.copy(door);
@@ -448,7 +450,7 @@ export async function createScene(viewport, onSelect, onLost) {
       disposeResources(source);
       for (const geometry of [shadowGeometry, ringGeometry, hitGeometry]) geometry.dispose();
       shadowMaterial.map.dispose();
-      for (const material of [shadowMaterial, ringMaterial, hitMaterial]) material.dispose();
+      for (const material of [shadowMaterial, ringMaterial, hitMaterial, silhouette]) material.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

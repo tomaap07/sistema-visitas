@@ -13,6 +13,7 @@ from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 from rest_framework.exceptions import ValidationError
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -78,7 +79,7 @@ def snapshot(days):
     return payload
 
 
-class ReceptionDashboard(APIView):
+class ReceptionView(APIView):
     queryset = Visita.objects.all()
     permission_classes = [ReceptionPermissions]
     renderer_classes = [JSONRenderer]
@@ -88,6 +89,8 @@ class ReceptionDashboard(APIView):
         add_never_cache_headers(response)
         return response
 
+
+class ReceptionDashboard(ReceptionView):
     def get(self, request):
         days = PERIODS.get(request.query_params.get("days", "7"))
         if days is None:
@@ -107,3 +110,22 @@ class ReceptionDashboard(APIView):
             # Release the transaction-pool connection while the subscriber waits.
             close_old_connections()
             sleep(min(CHECK_SECONDS, remaining))
+
+
+class ReceptionHistory(ReceptionView):
+    def get(self, request):
+        records = self.queryset.filter(hora_salida__lte=timezone.now()).select_related("persona")
+        records = records.order_by("-hora_salida", "-pk")
+        pagination = PageNumberPagination()
+        pagination.page_size = 16
+        may_view_names = request.user.has_perm("caso1_visitas.view_persona")
+        rows = []
+        for visit in pagination.paginate_queryset(records, request, view=self):
+            rows.append({
+                "id": visit.pk,
+                "entered_at": visit.hora_entrada.isoformat(),
+                "exited_at": visit.hora_salida.isoformat(),
+                "reason": visit.motivo_visita,
+                "name": visit.persona.nombre_completo if may_view_names else "",
+            })
+        return pagination.get_paginated_response(rows)
