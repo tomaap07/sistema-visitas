@@ -35,7 +35,7 @@
   {% if resumen_admin.visitas %}
   <section class="ha-admin-section ha-recent"><div class="ha-heading"><h2>Visitas recientes</h2>{% if perms.caso1_visitas.view_visita or perms.caso1_visitas.change_visita %}<a href="{% url 'admin:caso1_visitas_visita_changelist' %}">Ver todas →</a>{% endif %}</div>
     <div class="ha-table-wrap"><table><thead><tr><th>Visitante</th><th>Motivo</th><th>Entrada</th><th>Estado</th></tr></thead><tbody>
-      {% for visita in resumen_admin.recientes %}<tr><td><a href="{% url 'admin:caso1_visitas_visita_change' visita.pk %}">{{ visita.persona.nombre_completo }}</a></td><td>{{ visita.motivo_visita }}</td><td>{{ visita.hora_entrada|date:"d/m/Y H:i" }}</td><td>{% if visita.esta_dentro %}<span class="ha-status">● &nbsp; Dentro</span>{% else %}<span class="ha-status ha-status--done">Salida registrada</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="ha-empty">Aún no hay visitas registradas.</td></tr>{% endfor %}
+      {% for visita in resumen_admin.recientes %}<tr><td><a href="{% url 'admin:caso1_visitas_visita_change' visita.pk %}">{{ visita.persona.nombre_completo }}</a></td><td>{{ visita.motivo_visita }}</td><td>{{ visita.hora_entrada|date:"d/m/Y H:i" }}</td><td>{% if visita.esta_dentro %}<span class="ha-status">● &nbsp; Dentro</span>{% else %}<span class="ha-status ha-status--done">{{ visita.estado_recepcion }}</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="ha-empty">Aún no hay visitas registradas.</td></tr>{% endfor %}
     </tbody></table></div>
   </section>{% endif %}
 </div>

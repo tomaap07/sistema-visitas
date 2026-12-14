@@ -63,7 +63,23 @@ class Visita(models.Model):
 
     @property
     def esta_dentro(self):
-        return self.hora_salida is None
+        now = timezone.now()
+        return self.hora_entrada <= now and (self.hora_salida is None or self.hora_salida > now)
+
+    @property
+    def estado_recepcion(self):
+        now = timezone.now()
+        if self.hora_entrada > now:
+            return "Entrada programada"
+        if self.hora_salida is not None and self.hora_salida <= now:
+            return "Salida registrada"
+        return "Dentro"
+
+    @staticmethod
+    def presentes_en(now):
+        return models.Q(hora_entrada__lte=now) & (
+            models.Q(hora_salida__isnull=True) | models.Q(hora_salida__gt=now)
+        )
 
     # Reglas de consistencia temporal para entrada y salida.
     def clean(self):

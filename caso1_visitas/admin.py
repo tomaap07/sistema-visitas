@@ -20,7 +20,7 @@ admin.site.index_title = "Panel de control de visitas"
 @admin.action(permissions=["change"], description="Marcar salida de las visitas seleccionadas")
 def marcar_salida(modeladmin, request, queryset):
     now = timezone.now()
-    actualizadas = queryset.filter(hora_salida__isnull=True, hora_entrada__lte=now).update(hora_salida=now)
+    actualizadas = queryset.filter(Visita.presentes_en(now)).update(hora_salida=now)
 
     if actualizadas:
         modeladmin.message_user(
@@ -117,4 +117,4 @@ class VisitaAdmin(admin.ModelAdmin):
     # Muestra visualmente si la persona continúa dentro del recinto.
     @admin.display(description="Estado", ordering="hora_salida")
     def estado(self, obj):
-        return "Dentro" if obj.esta_dentro else "Salida registrada"
+        return obj.estado_recepcion

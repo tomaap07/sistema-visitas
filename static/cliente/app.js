@@ -241,6 +241,12 @@
     field('fecha', 'Fecha de la visita', 'date', row?.fecha);
     const entry = field('hora_entrada', 'Hora de entrada (Chile)', 'time', entered.time);
     const exit = field('hora_salida', 'Hora de salida (opcional, Chile)', 'time', exited.time, false);
+    const hint = document.createElement('small');
+    hint.className = 'form-text';
+    hint.id = 'visit-exit-hint';
+    hint.textContent = 'Si eliges una hora futura, la visita saldrá de la sala 3D cuando llegue esa hora.';
+    exit.setAttribute('aria-describedby', hint.id);
+    exit.after(hint);
     const offset = field('salida_dias', 'Días después de la entrada', 'number',
       exited.date ? (calendarDay(exited.date) - calendarDay(entered.date)) / dayLength : 0, false);
     offset.min = '0';

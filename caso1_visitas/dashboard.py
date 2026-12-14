@@ -27,12 +27,13 @@ CHECK_SECONDS = 2
 
 
 def snapshot(days):
-    today = timezone.localdate(timezone=SANTIAGO)
+    now = timezone.now()
+    today = timezone.localdate(now, timezone=SANTIAGO)
     first = today - timedelta(days=days - 1)
     start = datetime.combine(first, time.min, tzinfo=SANTIAGO)
     end = datetime.combine(today + timedelta(days=1), time.min, tzinfo=SANTIAGO)
-    in_range = Q(hora_entrada__gte=start, hora_entrada__lt=end)
-    open_visit = Q(hora_salida__isnull=True)
+    in_range = Q(hora_entrada__gte=start, hora_entrada__lt=end, hora_entrada__lte=now)
+    open_visit = Visita.presentes_en(now)
     # Keep open visits distinct and group only closed visits by day. Both
     # views then use one database snapshot even during a concurrent checkout.
     groups = (
@@ -41,8 +42,9 @@ def snapshot(days):
             day=TruncDate("hora_entrada", tzinfo=SANTIAGO),
             active_id=Case(When(open_visit, then=F("pk"))),
             entered_at=Case(When(open_visit, then=F("hora_entrada"))),
+            scheduled_exit=Case(When(open_visit, then=F("hora_salida"))),
         )
-        .values("day", "active_id", "entered_at")
+        .values("day", "active_id", "entered_at", "scheduled_exit")
         .annotate(entries=Count("pk", filter=in_range))
         .order_by()
     )
@@ -55,10 +57,13 @@ def snapshot(days):
         day = row["day"]
         is_open = row["active_id"] is not None
         if is_open:
-            active_visits.append({
+            visit = {
                 "id": row["active_id"],
                 "entered_at": row["entered_at"].isoformat(),
-            })
+            }
+            if row["scheduled_exit"] is not None:
+                visit["scheduled_exit_at"] = row["scheduled_exit"].isoformat()
+            active_visits.append(visit)
         if day in daily:
             daily[day]["entries"] += row["entries"]
             if not is_open:

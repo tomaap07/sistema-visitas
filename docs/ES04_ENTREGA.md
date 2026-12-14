@@ -53,7 +53,7 @@ Se eligió HTTP long polling como alternativa a WebSockets para el alojamiento D
 | `GET /api/recepcion/` sin JWT o sin permiso | `401` o `403`, respectivamente |
 | Error de conexión con la base | `503` y `Retry-After` |
 
-`daily` contiene filas con `date`, `entries` y `closed`. Cada fila de `active_visits` contiene solo `id` y `entered_at`. La respuesta usa `Cache-Control: no-store`. El cliente externo requiere una coincidencia explícita en `CORS_ALLOWED_ORIGINS`. Las peticiones usan JWT en el encabezado y el administrador, sesión con CSRF.
+`daily` contiene filas con `date`, `entries` y `closed`. Cada fila de `active_visits` contiene `id`, `entered_at` y, cuando hay salida futura, `scheduled_exit_at`. Una visita aparece al alcanzar su entrada y sale al alcanzar su salida programada, incluso si nadie edita el registro. La respuesta usa `Cache-Control: no-store`. El cliente externo requiere una coincidencia explícita en `CORS_ALLOWED_ORIGINS`. Las peticiones usan JWT en el encabezado y el administrador, sesión con CSRF.
 
 ## Ejecución y pruebas
 

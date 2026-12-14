@@ -20,6 +20,8 @@
     const times = element('scene-times');
     const entry = element('scene-entry');
     const elapsed = element('scene-elapsed');
+    const scheduled = element('scene-scheduled');
+    const exitTime = element('scene-exit');
     const announcement = element('scene-announcement');
     const timeFormat = new Intl.DateTimeFormat('es-CL', {
       hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Santiago',
@@ -52,8 +54,10 @@
       const visit = visitMap?.get(selectedId);
       selector.value = visit ? String(selectedId) : '';
       times.hidden = !visit;
+      scheduled.hidden = !Number.isFinite(visit?.scheduledExit);
       if (visit) {
         entry.textContent = timeFormat.format(visit.enteredAt);
+        if (!scheduled.hidden) exitTime.textContent = timeFormat.format(visit.scheduledExit);
         updateElapsed();
       }
       scene?.highlight(selectedId);
@@ -124,7 +128,7 @@
         const enteredAt = Date.parse(row.entered_at);
         if (!Number.isSafeInteger(row.id) || !Number.isFinite(enteredAt) || next.has(row.id)) continue;
         const assigned = previous?.get(row.id)?.room;
-        next.set(row.id, {enteredAt, room: assigned});
+        next.set(row.id, {enteredAt, room: assigned, scheduledExit: Date.parse(row.scheduled_exit_at)});
         if (assigned !== undefined) occupancy[assigned] = (occupancy[assigned] ?? 0) + 1;
       }
       let available = 0;
@@ -210,7 +214,7 @@
         roomStatus.textContent = '';
         selector.replaceChildren();
         selector.hidden = label.hidden = times.hidden = true;
-        entry.textContent = elapsed.textContent = announcement.textContent = '';
+        entry.textContent = elapsed.textContent = exitTime.textContent = announcement.textContent = '';
       },
     };
   };

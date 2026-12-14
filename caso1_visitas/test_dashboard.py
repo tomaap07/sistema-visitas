@@ -27,7 +27,7 @@ class ReceptionDashboardTests(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
 
     def make_visit(self, age=0, closed=False):
-        start = self.now - timedelta(days=age)
+        start = self.now - timedelta(days=age, minutes=30 if closed else 0)
         return Visita.objects.create(
             persona=self.person,
             motivo_visita="Reunión",
@@ -92,12 +92,34 @@ class ReceptionDashboardTests(APITestCase):
             visit = self.make_visit()
             created = self.client.get(self.url, {"since": cursor}).json()
             self.assertEqual(created["inside"], 1)
-            visit.hora_salida = self.now + timedelta(minutes=15)
+            visit.hora_salida = self.now
             visit.save(update_fields=["hora_salida"])
             closed = self.client.get(self.url, {"since": created["revision"]}).json()
             self.assertEqual(closed["inside"], 0)
             self.assertEqual(closed["active_visits"], [])
             self.assertEqual(closed["daily"][-1]["closed"], 1)
+
+    def test_scheduled_visit_enters_and_leaves_at_its_times_without_writes(self):
+        self.authenticate(self.viewer)
+        visit = self.make_visit()
+        visit.hora_entrada = self.now + timedelta(minutes=1)
+        visit.hora_salida = self.now + timedelta(minutes=2)
+        visit.save(update_fields=["hora_entrada", "hora_salida"])
+        with patch("caso1_visitas.dashboard.timezone.now", return_value=self.now):
+            before = self.client.get(self.url).json()
+        self.assertEqual(before["inside"], 0)
+        self.assertEqual(before["daily"][-1]["entries"], 0)
+        with patch("caso1_visitas.dashboard.timezone.now", return_value=visit.hora_entrada):
+            inside = self.client.get(self.url, {"since": before["revision"]}).json()
+        self.assertEqual(inside["inside"], 1)
+        self.assertEqual(inside["active_visits"], [{
+            "id": visit.pk, "entered_at": visit.hora_entrada.isoformat(),
+            "scheduled_exit_at": visit.hora_salida.isoformat(),
+        }])
+        with patch("caso1_visitas.dashboard.timezone.now", return_value=visit.hora_salida):
+            after = self.client.get(self.url, {"since": inside["revision"]}).json()
+        self.assertEqual(after["inside"], 0)
+        self.assertEqual(after["daily"][-1]["closed"], 1)
 
     def test_database_failure_returns_retryable_response(self):
         self.authenticate(self.viewer)

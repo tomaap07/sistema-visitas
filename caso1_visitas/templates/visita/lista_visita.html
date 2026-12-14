@@ -34,7 +34,7 @@
       <td role="cell"><span class="mobile-cell-label" aria-hidden="true">RUT</span>{{ visita.rut }}</td>
       <td role="cell"><span class="mobile-cell-label" aria-hidden="true">Motivo</span>{{ visita.motivo_visita }}</td>
       <td role="cell">Entrada: {{ visita.hora_entrada|date:"d/m/Y H:i" }}<br>Fecha: {{ visita.fecha|date:"d/m/Y" }}{% if visita.hora_salida %}<br>Salida: {{ visita.hora_salida|date:"d/m/Y H:i" }}{% endif %}</td>
-      <td role="cell" class="visit-state">{% if visita.esta_dentro %}<span class="badge">● Dentro</span>{% else %}<span class="badge muted">Salida registrada</span>{% endif %}</td>
+      <td role="cell" class="visit-state">{% if visita.esta_dentro %}<span class="badge">● Dentro</span>{% else %}<span class="badge muted">{{ visita.estado_recepcion }}</span>{% endif %}</td>
       <td role="cell" class="visit-link"><a class="detail-link" href="{% url 'visita_detail' visita.pk %}">Ver ficha ↗</a></td>
     </tr>
   {% empty %}<tr role="row"><td role="cell" colspan="6" class="empty">{% if query or status %}<strong>No hay visitas que coincidan.</strong>{% else %}<strong>Aún no hay visitas registradas.</strong>{% if can_register_visit %}<a href="{% url 'visita_create' %}">Registrar una visita →</a>{% endif %}{% endif %}</td></tr>{% endfor %}

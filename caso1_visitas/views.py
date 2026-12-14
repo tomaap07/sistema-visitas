@@ -7,6 +7,7 @@ from django.db import transaction
 from django.db.models import Q, Value
 from django.db.models.functions import Concat
 from django.shortcuts import render, get_object_or_404, redirect
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from .models import Visita
 from .forms import VisitaForm
@@ -39,8 +40,10 @@ def visita_list(request):
         if rut:
             visits_by_query |= Q(persona__rut__icontains=rut)
         visitas = visitas.alias(visitante=visits_by_name).filter(visits_by_query)
-    if status:
-        visitas = visitas.filter(hora_salida__isnull=status == "dentro")
+    if status == "dentro":
+        visitas = visitas.filter(Visita.presentes_en(timezone.now()))
+    elif status == "cerrada":
+        visitas = visitas.filter(hora_salida__lte=timezone.now())
     paginator = Paginator(visitas, 10)
     page_obj = paginator.get_page(request.GET.get("page"))
     return render(

@@ -12,11 +12,12 @@ def resumen_admin(request):
 
     summary = {}
     if request.user.has_perm('caso1_visitas.view_visita') or request.user.has_perm('caso1_visitas.change_visita'):
+        now = timezone.now()
         summary['visitas'] = Visita.objects.aggregate(
             total=Count('pk'),
             hoy=Count('pk', filter=Q(fecha=timezone.localdate())),
-            activas=Count('pk', filter=Q(hora_salida__isnull=True)),
-            finalizadas=Count('pk', filter=Q(hora_salida__isnull=False)),
+            activas=Count('pk', filter=Visita.presentes_en(now)),
+            finalizadas=Count('pk', filter=Q(hora_salida__lte=now)),
         )
         summary['recientes'] = list(
             Visita.objects.select_related('persona').order_by('-hora_entrada')[:5]
