@@ -2,170 +2,22 @@
 {% load static %}
 {% block bodyclass %}{{ block.super }} ha-controls{% endblock %}
 
-{% block title %}{{ title }} | Recepción & visitas{% endblock %}
+{% block title %}{{ title }} · Hallow Agenda{% endblock %}
 
-{% block extrastyle %}
-{{ block.super }}
-<style>
-    :root {
-        --primary: #486c7a;
-        --secondary: #243947;
-        --accent: #9dc8d3;
-        --primary-fg: #eee7e5;
-        --body-fg: #e5dedc;
-        --body-bg: #10151d;
-        --darkened-bg: #202f39;
-        --selected-row: #eee7e5;
-        --hairline-color: #415964;
-        --link-fg: #486c7a;
-        --link-hover-color: #243947;
-    }
-
-    body {
-        background: #10151d;
-    }
-
-    #container {
-        background: #10151d;
-    }
-
-    #header {
-        background: #0d121a;
-        color: #eee7e5;
-        border-bottom: 4px solid #486c7a;
-    }
-
-    #branding h1 a,
-    #branding h1 {
-        color: #eee7e5;
-        font-weight: 800;
-    }
-
-    #user-tools,
-    #user-tools a {
-        color: #415964;
-    }
-
-    div.breadcrumbs {
-        background: #243947;
-        color: #202f39;
-    }
-
-    div.breadcrumbs a {
-        color: #eee7e5;
-    }
-
-    .module h2,
-    .module caption,
-    .inline-group h2 {
-        background: #486c7a;
-    }
-
-    .submit-row input.default,
-    input[type="submit"],
-    input[type="button"],
-    .button {
-        background: #486c7a;
-        border-radius: 8px;
-    }
-
-    .submit-row input.default:hover,
-    input[type="submit"]:hover,
-    input[type="button"]:hover,
-    .button:hover {
-        background: #638e9a;
-    }
-
-    a:link,
-    a:visited {
-        color: #486c7a;
-    }
-
-    a:hover {
-        color: #243947;
-    }
-
-    #content-main .module,
-    #content-related .module {
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: 6px 6px 0 rgba(169, 65, 74, .13);
-    }
-
-    .dashboard #content-main {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: 22px;
-        width: 100%;
-    }
-
-    .dashboard #content-main .module {
-        margin-bottom: 0;
-        background: rgba(24, 30, 39, .96);
-        border: 1px solid #415964;
-    }
-
-    .dashboard #content-main .module caption,
-    .dashboard #content-main .module h2 {
-        padding: 12px 16px;
-        background: #243947;
-        color: #eee7e5;
-        font-weight: 800;
-    }
-
-    .dashboard #content-main .module table {
-        background: transparent;
-    }
-
-    .dashboard #content-main .module tr:nth-child(even),
-    .dashboard #content-related .module li:nth-child(even) {
-        background: #eee7e5;
-    }
-
-    .dashboard #content-main .module td,
-    .dashboard #content-main .module th {
-        padding: 12px 16px;
-        border-color: #415964;
-    }
-
-    #content-related {
-        margin-right: 0;
-    }
-
-    #content-related .module {
-        background: #191e27;
-        border: 1px solid #415964;
-    }
-
-    #content-related .module h2,
-    #content-related .module h3 {
-        color: #243947;
-    }
-
-    .object-tools a,
-    .addlink,
-    .changelink,
-    .deletelink {
-        border-radius: 7px;
-    }
-
-    @media (max-width: 700px) {
-        .dashboard #content-main {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
-{% endblock %}
+{% block dark-mode-vars %}{% endblock %}
 
 {% block branding %}
 <div class="ha-brand ha-brand-lockup"><img class="ha-brand-hornet" src="{% static 'recursos-hollow/personajes/hornet/hornet_idle_1.png' %}" alt="" width="40" height="48"><div><a href="{% url 'admin:index' %}">HALLOW AGENDA</a><span class="ha-section-name">Administración</span></div></div>
+{% endblock %}
+
+{% block welcome-msg %}
+  <span class="ha-admin-account">{% firstof user.get_short_name user.get_username %}</span>
 {% endblock %}
 
 {% block userlinks %}
   {% url 'django-admindocs-docroot' as docsroot %}
   {% if docsroot %}<a href="{{ docsroot }}">Documentación</a>{% endif %}
   {% if user.has_usable_password and not credenciales_evaluacion_fijas %}<a href="{% url 'admin:password_change' %}">Cambiar contraseña</a>{% endif %}
-  {% include "admin/color_theme_toggle.html" %}
 {% endblock %}
 
 {% block nav-global %}
@@ -177,26 +29,27 @@
   <div class="site-actions">{% include "visita/navigation_actions.html" %}</div>
 </nav>
 <nav id="ha-admin-nav" data-menu-panel class="ha-admin-nav" aria-label="Atajos de administración">
-  <a href="{% url 'admin:index' %}">Panel</a>
-  {% if perms.caso1_visitas.view_persona and perms.caso1_visitas.view_visita %}<a href="{% url 'reception_assistant' %}">Asistente IA</a>{% endif %}
-  {% if perms.caso1_visitas.view_visita or perms.caso1_visitas.change_visita %}<a href="{% url 'admin:caso1_visitas_visita_changelist' %}">Visitas</a>{% endif %}
+  <a href="{% url 'admin:index' %}"{% if request.resolver_match.url_name == "index" %} aria-current="page"{% endif %}>Panel</a>
+  {% if perms.caso1_visitas.view_persona and perms.caso1_visitas.view_visita %}<a href="{% url 'reception_assistant' %}"{% if request.resolver_match.url_name == "reception_assistant" %} aria-current="page"{% endif %}>Asistente IA</a>{% endif %}
+  {% if perms.caso1_visitas.view_visita or perms.caso1_visitas.change_visita %}<a href="{% url 'admin:caso1_visitas_visita_changelist' %}"{% if opts.model_name == "visita" %} aria-current="page"{% endif %}>Visitas</a>{% endif %}
   {% if perms.caso1_visitas.view_persona or perms.caso1_visitas.change_persona %}<a href="{% url 'admin:caso1_visitas_persona_changelist' %}"{% if opts.model_name == 'persona' %} aria-current="page"{% endif %}>Personas</a>{% endif %}
-  {% if perms.auth.view_user or perms.auth.change_user %}<a href="{% url 'admin:auth_user_changelist' %}">Usuarios</a>{% endif %}
-  {% if perms.auth.view_group or perms.auth.change_group %}<a href="{% url 'admin:auth_group_changelist' %}">Grupos</a>{% endif %}
+  {% if perms.auth.view_user or perms.auth.change_user %}<a href="{% url 'admin:auth_user_changelist' %}"{% if opts.model_name == "user" %} aria-current="page"{% endif %}>Usuarios</a>{% endif %}
+  {% if perms.auth.view_group or perms.auth.change_group %}<a href="{% url 'admin:auth_group_changelist' %}"{% if opts.model_name == "group" %} aria-current="page"{% endif %}>Grupos</a>{% endif %}
 </nav>{% endif %}
 {% endblock %}
 
 {% block extrahead %}{{ block.super }}
 <link rel="icon" type="image/svg+xml" href="{% static 'recursos-hollow/favicon.svg' %}">
 <link rel="stylesheet" href="{% static 'css/ambiente-v2.css' %}?v=20261215">
-<link rel="stylesheet" href="{% static 'css/admin-v2.css' %}?v=10">
+<link rel="stylesheet" href="{% static 'css/admin-v2.css' %}?v=11">
 <link rel="stylesheet" href="{% static 'css/hallow-controles.css' %}?v=4">
+<script defer src="{% static 'js/admin-recepcion.js' %}?v=1"></script>
 <script defer src="{% static 'js/escenario.js' %}?v=20261116"></script><script defer src="{% static 'js/companeros.js' %}?v=20261116" data-assets="{% static 'recursos-hollow/personajes/' %}"></script>
 <script defer src="{% static 'js/criaturas.js' %}?v=20261212" data-assets="{% static 'recursos-hollow/personajes/' %}"></script>
 <script defer src="{% static 'js/reproductor.js' %}?v=20261116" data-pharloom="{% static 'recursos-hollow/audio/needoline.mp3' %}" data-click="{% static 'recursos-hollow/audio/confirmar.mp3' %}" data-music="{% static 'sounds/ambiente-hallownest.mp3' %}"></script>
 {% endblock %}
 
-{% block footer %}{{ block.super }}
+{% block extrabody %}{{ block.super }}
 {% include "visita/assistant_widget.html" %}
 <img class="ha-admin-knight" src="{% static 'recursos-hollow/personajes/knight.png' %}" alt="" aria-hidden="true">
 {% endblock %}

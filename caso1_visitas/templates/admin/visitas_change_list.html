@@ -1,0 +1,26 @@
+{% extends "admin/change_list.html" %}
+
+{% block bodyclass %}{{ block.super }} ha-visitas{% endblock %}
+
+{% block content_title %}
+<div class="ha-visitas-heading">
+  <div>
+    <h1>Visitas</h1>
+    <p>Consulta entradas y salidas, revisa motivos o filtra por fecha.</p>
+  </div>
+  <div class="ha-personas-total">
+    <strong>{{ cl.result_count }}</strong>
+    <span>{% if cl.result_count == 1 %}visita{% else %}visitas{% endif %}{% if cl.query or cl.has_active_filters %} en el filtro{% else %} en el registro{% endif %}</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block result_list %}
+  {% if cl.result_count %}
+    {{ block.super }}
+  {% elif cl.query or cl.has_active_filters %}
+    <p class="ha-personas-empty">No hay visitas que coincidan con los filtros.</p>
+  {% else %}
+    <p class="ha-personas-empty">Todavía no hay visitas registradas.</p>
+  {% endif %}
+{% endblock %}

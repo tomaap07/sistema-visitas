@@ -1,0 +1,14 @@
+<article class="ha-module">
+  <div class="ha-module__heading">
+    <h3><a href="{{ app.app_url }}">{{ app.name }}</a></h3>
+  </div>
+  {% for model in app.models %}
+    <div class="ha-module__row">
+      <strong>{{ model.name }}</strong>
+      <div class="ha-actions">
+        {% if model.admin_url %}<a class="button button-secondary" href="{{ model.admin_url }}">Consultar</a>{% endif %}
+        {% if model.add_url %}<a class="button" href="{{ model.add_url }}">Añadir</a>{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</article>

@@ -26,10 +26,11 @@
   </section>{% endif %}
   <section class="ha-admin-section"><div class="ha-heading"><h2>Herramientas de recepción</h2></div>
     <div class="ha-modules">
-      {% for app in app_list %}<article class="ha-module">
-        <div class="ha-module__heading"><div><p class="ha-kicker">{% if app.app_label == 'caso1_visitas' %}RECEPCIÓN{% else %}SEGURIDAD{% endif %}</p><h3><a href="{{ app.app_url }}">{{ app.name }}</a></h3></div><span aria-hidden="true">✧</span></div>
-        {% for model in app.models %}<div class="ha-module__row"><div><strong>{% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}</strong></div><div class="ha-actions">{% if model.admin_url %}<a href="{{ model.admin_url }}">Consultar →</a>{% endif %}{% if model.add_url %}<a class="ha-add" href="{{ model.add_url }}">+ Añadir</a>{% endif %}</div></div>{% endfor %}
-      </article>{% empty %}<p class="ha-empty">No tienes módulos disponibles para administrar.</p>{% endfor %}
+      {% for app in app_list %}
+        {% include "admin/reception_module.html" %}
+      {% empty %}
+        <p class="ha-personas-empty">No tienes módulos disponibles para administrar.</p>
+      {% endfor %}
     </div>
   </section>
   {% if resumen_admin.visitas %}

@@ -14,6 +14,7 @@ from .validators import normalizar_rut, validar_nombre
 admin.site.site_header = "Recepción & visitas"
 admin.site.site_title = "Recepción & visitas"
 admin.site.index_title = "Panel de control de visitas"
+admin.site.enable_nav_sidebar = False
 
 
 # Acción masiva para registrar la salida de visitas pendientes.
@@ -54,20 +55,23 @@ class PersonaAdminForm(forms.ModelForm):
         fields = "__all__"
 
 
+class ReceptionModelAdmin(admin.ModelAdmin):
+    def get_action_choices(self, request, default_choices=None, **kwargs):
+        if default_choices is None:
+            default_choices = [("", "Elige una acción")]
+        return super().get_action_choices(request, default_choices, **kwargs)
+
+
 # Administración de personas, búsquedas y cantidad de visitas.
 @admin.register(Persona)
-class PersonaAdmin(admin.ModelAdmin):
+class PersonaAdmin(ReceptionModelAdmin):
     form = PersonaAdminForm
+    search_help_text = "Nombre, apellido o RUT"
     change_list_template = "admin/personas_change_list.html"
     list_display = ("rut", "nombre_completo", "cantidad_visitas") # muestra la lista con las variables ingresadas
     search_fields = ("rut", "nombre", "apellido") # Busqueda por rut, nombre y apellido
     ordering = ("rut",) # Ordena por rut
     list_per_page = 25
-
-    def get_action_choices(self, request, default_choices=None, **kwargs):
-        if default_choices is None:
-            default_choices = [("", "Elige una acción")]
-        return super().get_action_choices(request, default_choices, **kwargs)
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(visitas_total=Count("visitas"))
@@ -88,10 +92,12 @@ class PersonaAdmin(admin.ModelAdmin):
 
 # Administración de visitas, filtros, búsqueda y acciones masivas.
 @admin.register(Visita)
-class VisitaAdmin(admin.ModelAdmin):
+class VisitaAdmin(ReceptionModelAdmin):
+    change_list_template = "admin/visitas_change_list.html"
     list_display = ("nombre", "rut", "motivo_visita", "fecha", "hora_entrada", "hora_salida", "estado",
     )
     search_fields = ("persona__nombre", "persona__rut", "motivo_visita")
+    search_help_text = "Persona, RUT o motivo"
     list_filter = ("fecha",)
     date_hierarchy = "fecha"
     ordering = ("-fecha", "-hora_entrada")

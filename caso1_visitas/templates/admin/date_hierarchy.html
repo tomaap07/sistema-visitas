@@ -1,0 +1,10 @@
+{% if show %}
+<nav class="toplinks" aria-labelledby="date-hierarchy-label">
+  <span id="date-hierarchy-label">Por fecha</span>
+  {% if back %}<a class="date-back" href="{{ back.link }}">‹ {{ back.title }}</a>{% endif %}
+  {% for choice in choices %}
+    {% if choice.link %}<a href="{{ choice.link }}">{{ choice.title }}</a>
+    {% else %}<span aria-current="date">{{ choice.title }}</span>{% endif %}
+  {% endfor %}
+</nav>
+{% endif %}
