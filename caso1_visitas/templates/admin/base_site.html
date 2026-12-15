@@ -196,5 +196,18 @@
 {% endblock %}
 
 {% block footer %}{{ block.super }}
+{% if has_permission and perms.caso1_visitas.view_persona and perms.caso1_visitas.view_visita %}
+<link rel="stylesheet" href="{% static 'css/assistant-widget.css' %}?v=1">
+<button class="ha-assistant-launch" id="ha-assistant-launch" type="button"
+        aria-haspopup="dialog" aria-controls="ha-assistant-widget" aria-expanded="false">Asistente IA</button>
+<dialog class="ha-assistant-widget" id="ha-assistant-widget" aria-labelledby="ha-assistant-heading">
+  <header>
+    <h2 id="ha-assistant-heading">Asistente IA</h2>
+    <form method="dialog"><button type="submit" aria-label="Cerrar asistente">×</button></form>
+  </header>
+  <iframe title="Chat del asistente" data-url="{% url 'reception_assistant' %}?panel=1"></iframe>
+</dialog>
+<script defer src="{% static 'js/assistant-widget.js' %}?v=1"></script>
+{% endif %}
 <img class="ha-admin-knight" src="{% static 'recursos-hollow/personajes/knight.png' %}" alt="" aria-hidden="true">
 {% endblock %}

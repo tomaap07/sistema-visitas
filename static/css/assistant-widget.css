@@ -1,0 +1,75 @@
+.ha-assistant-launch,
+.ha-assistant-panel .button {
+  border: 1px solid #f0d2a0;
+  border-radius: .7rem;
+  padding: .65rem .95rem;
+  background: #e6c38e;
+  color: #132329;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ha-assistant-launch {
+  position: fixed;
+  z-index: 1000;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  box-shadow: 0 4px 22px #0008;
+}
+.ha-assistant-widget {
+  position: fixed;
+  inset: auto max(1rem, env(safe-area-inset-right)) calc(.75rem + env(safe-area-inset-bottom)) auto;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  width: min(25rem, calc(100vw - 2rem));
+  height: min(35rem, calc(100dvh - 2rem));
+  border: 1px solid #607f85;
+  border-radius: .9rem;
+  overflow: hidden;
+  background: #101e27;
+  color: #edf4f6;
+}
+.ha-assistant-widget[open] { display: flex; flex-direction: column; }
+.ha-assistant-widget::backdrop { background: #050a1066; }
+.ha-assistant-widget header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .6rem .9rem;
+  background: #18313a;
+}
+.ha-assistant-widget h2 { margin: 0; color: inherit; font-size: 1rem; }
+.ha-assistant-widget header button {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid #78959a;
+  border-radius: .5rem;
+  background: #203a43;
+  color: #edf4f6;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.ha-assistant-widget iframe { flex: 1; width: 100%; min-height: 0; border: 0; }
+.ha-assistant-panel {
+  margin: 0;
+  background: #101e27;
+  color: #edf4f6;
+  font: .95rem/1.55 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.ha-assistant-panel .ha-assistant-greeting { margin-top: 0; color: #f0d2a0; }
+.ha-assistant-panel label { display: block; }
+.ha-assistant-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: .65rem;
+  border: 1px solid #607f85;
+  border-radius: .5rem;
+  background: #172a35;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.ha-assistant-panel a.button { display: inline-block; text-decoration: none; }
+.ha-assistant-panel [role="alert"] { color: #ffb6ae; }

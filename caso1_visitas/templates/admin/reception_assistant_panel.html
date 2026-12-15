@@ -1,0 +1,21 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat del asistente</title>
+  <link rel="stylesheet" href="{% static 'css/assistant-widget.css' %}?v=1">
+</head>
+<body class="ha-assistant-panel">
+  {% block content %}{% endblock %}
+  <script>
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && window.parent !== window) {
+        window.parent.document.getElementById('ha-assistant-widget')?.close();
+      }
+    });
+    document.querySelector('[aria-label="Respuesta del asistente"]')?.scrollIntoView({block: 'start'});
+  </script>
+</body>
+</html>

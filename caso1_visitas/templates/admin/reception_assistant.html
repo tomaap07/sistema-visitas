@@ -1,7 +1,7 @@
-{% extends "admin/base_site.html" %}
+{% extends assistant_base %}
 {% block content %}
 <section class="module" style="max-width: 46rem; padding: 1rem;">
-  <p>Conversa con la IA, consulta el registro o prepara una operación de administración.</p>
+  {% if not thread and not reply %}<p class="ha-assistant-greeting"><strong>¡Hola, {{ user.get_username }}!</strong><br>¿En qué te ayudo?</p>{% endif %}
   {% if thread %}
     <section aria-label="Conversación reciente">
       {% for turn in thread %}
@@ -20,7 +20,7 @@
       <h2>Respuesta</h2>
       <p>{{ reply|linebreaksbr }}</p>
       {% if rows %}<ul>{% for row in rows %}<li>{{ row }}</li>{% endfor %}</ul>{% endif %}
-      {% for url, label in links %}<p><a class="button" href="{{ url }}">{{ label }}</a></p>{% endfor %}
+      {% for url, label in links %}<p><a class="button" href="{{ url }}"{% if in_panel %} target="_top"{% endif %}>{{ label }}</a></p>{% endfor %}
     </section>
   {% endif %}
   {% if configured %}
@@ -32,7 +32,7 @@
     </form>
     <script>
       document.getElementById('reception-assistant-form').addEventListener('submit', event => {
-        event.submitter.disabled = true;
+        if (event.submitter) event.submitter.disabled = true;
         document.getElementById('reception-assistant-wait').textContent = 'Procesando consulta…';
       });
     </script>

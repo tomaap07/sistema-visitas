@@ -17,6 +17,7 @@ from django.db.models.functions import Concat
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_http_methods
 
 from .dashboard import SANTIAGO, snapshot
@@ -137,18 +138,21 @@ def prepare_reply(user, intent):
     return "Revisa los datos en Administración y confirma allí la operación.", [], [(url, label)]
 
 
+@xframe_options_sameorigin
 @require_http_methods(["GET", "POST"])
 def reception_assistant(request):
     if not request.user.has_perms(("caso1_visitas.view_persona", "caso1_visitas.view_visita")):
         raise PermissionDenied
     key = os.getenv("GROQ_API_KEY", "").strip()
+    in_panel = request.GET.get("panel") == "1"
     thread = request.session.get("reception_assistant_thread", [])
     if request.method == "POST" and "reset" in request.POST:
         request.session.pop("reception_assistant_thread", None)
-        return redirect("reception_assistant")
+        return redirect(reverse("reception_assistant") + ("?panel=1" if in_panel else ""))
     form = AssistantForm(request.POST if request.method == "POST" else None)
     context = {**admin.site.each_context(request), "title": "Asistente de recepción", "form": form,
-               "configured": bool(key), "thread": thread}
+               "configured": bool(key), "thread": thread, "in_panel": in_panel,
+               "assistant_base": "admin/reception_assistant_panel.html" if in_panel else "admin/base_site.html"}
     if key and form.is_valid():
         try:
             message = form.cleaned_data["message"]
