@@ -39,15 +39,17 @@ def groq_intent(key, message, stats):
         "Para help explica las operaciones disponibles. Jamás anuncies una escritura ya realizada."
     )
     payload = {
-        "model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
         "response_format": {"type": "json_object"},
         "temperature": 0.1,
-        "max_completion_tokens": 420,
+        "max_completion_tokens": 1024,
         "messages": [
             {"role": "system", "content": instructions + "\nEstadísticas: " + json.dumps(stats)},
             {"role": "user", "content": re.sub(r"\b[\d.]{7,12}-?[\dkK]\b", "[identificador omitido]", message)},
         ],
     }
+    if payload["model"] in {"openai/gpt-oss-20b", "openai/gpt-oss-120b"}:
+        payload["reasoning_effort"] = "low"
     request = Request(
         "https://api.groq.com/openai/v1/chat/completions", data=json.dumps(payload).encode(),
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
