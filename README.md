@@ -41,3 +41,7 @@ La API exige JWT y permisos `view/add/change/delete` por modelo. CORS permite so
 Si la base no responde, la API devuelve JSON 503 y el sitio una página de reintento; no se simula un guardado exitoso ni se sustituye por una base temporal. Comprobar el registro antes de repetir una escritura que falló por red.
 
 Los requisitos de ES01/ES02 y de seguridad de clases que la pauta ES03 no detalla requieren contraste con sus instrucciones. El video de demostración se adjunta a la entrega académica.
+
+### Asistente IA de recepción
+
+Disponible desde Administración → Asistente IA. Configura GROQ_API_KEY en el entorno del backend y, opcionalmente, GROQ_MODEL. El asistente envía a Groq el mensaje y estadísticas agregadas de los últimos siete días. Las consultas de nombres y visitas se resuelven en Django. Las altas y eliminaciones se revisan y confirman en los formularios existentes de Administración.

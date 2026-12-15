@@ -1,0 +1,31 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<section class="module" style="max-width: 46rem; padding: 1rem;">
+  <p>Consulta visitas y personas, resume los últimos siete días o prepara una operación de administración.</p>
+  {% if configured %}
+    <form method="post" id="reception-assistant-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="button" type="submit">Enviar consulta</button>
+      <span role="status" id="reception-assistant-wait"></span>
+    </form>
+    <script>
+      document.getElementById('reception-assistant-form').addEventListener('submit', event => {
+        event.submitter.disabled = true;
+        document.getElementById('reception-assistant-wait').textContent = 'Procesando consulta…';
+      });
+    </script>
+  {% else %}
+    <p role="status">El asistente requiere configurar la clave de Groq en el servidor.</p>
+  {% endif %}
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  {% if reply %}
+    <section aria-label="Respuesta del asistente" aria-live="polite">
+      <h2>Respuesta</h2>
+      <p>{{ reply|linebreaksbr }}</p>
+      {% if rows %}<ul>{% for row in rows %}<li>{{ row }}</li>{% endfor %}</ul>{% endif %}
+      {% for url, label in links %}<p><a class="button" href="{{ url }}">{{ label }}</a></p>{% endfor %}
+    </section>
+  {% endif %}
+</section>
+{% endblock %}

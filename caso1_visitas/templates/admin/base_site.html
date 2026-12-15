@@ -176,6 +176,7 @@
 </nav>
 <nav class="ha-admin-nav" aria-label="Atajos de administración">
   <a href="{% url 'admin:index' %}">Panel</a>
+  {% if perms.caso1_visitas.view_persona and perms.caso1_visitas.view_visita %}<a href="{% url 'reception_assistant' %}">Asistente IA</a>{% endif %}
   {% if perms.caso1_visitas.view_visita or perms.caso1_visitas.change_visita %}<a href="{% url 'admin:caso1_visitas_visita_changelist' %}">Visitas</a>{% endif %}
   {% if perms.caso1_visitas.view_persona or perms.caso1_visitas.change_persona %}<a href="{% url 'admin:caso1_visitas_persona_changelist' %}"{% if opts.model_name == 'persona' %} aria-current="page"{% endif %}>Personas</a>{% endif %}
   {% if perms.auth.view_user or perms.auth.change_user %}<a href="{% url 'admin:auth_user_changelist' %}">Usuarios</a>{% endif %}

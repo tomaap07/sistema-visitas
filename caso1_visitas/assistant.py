@@ -1,0 +1,143 @@
+"""Staff-only reception assistant. Writes use the existing Django admin forms."""
+
+import json
+import os
+import re
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+from django import forms
+from django.contrib import admin
+from django.contrib.admin.utils import quote
+from django.core.exceptions import PermissionDenied
+from django.db.models import Value
+from django.db.models.functions import Concat
+from django.shortcuts import render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods
+
+from .dashboard import SANTIAGO, snapshot
+from .models import Persona, Visita
+
+
+class AssistantForm(forms.Form):
+    message = forms.CharField(
+        label="Mensaje", max_length=500,
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Resume las visitas de los últimos 7 días"}),
+    )
+
+
+def groq_intent(key, message, stats):
+    instructions = (
+        "Eres un asistente de recepción. Devuelve exclusivamente un objeto JSON "
+        "con action, person, reason y answer, todos cadenas. Acciones válidas: "
+        "summary, active, people, visits, add_person, add_visit, delete_person, help. "
+        "Para summary, responde en español usando solo las cifras de los últimos 7 días suministradas. "
+        "Para las demás acciones extrae el nombre completo en person y el motivo en reason si existen. "
+        "Para help explica las operaciones disponibles. Jamás anuncies una escritura ya realizada."
+    )
+    payload = {
+        "model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        "response_format": {"type": "json_object"},
+        "temperature": 0.1,
+        "max_completion_tokens": 420,
+        "messages": [
+            {"role": "system", "content": instructions + "\nEstadísticas: " + json.dumps(stats)},
+            {"role": "user", "content": re.sub(r"\b[\d.]{7,12}-?[\dkK]\b", "[identificador omitido]", message)},
+        ],
+    }
+    request = Request(
+        "https://api.groq.com/openai/v1/chat/completions", data=json.dumps(payload).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+    )
+    with urlopen(request, timeout=8) as response:
+        data = json.load(response)
+    result = json.loads(data["choices"][0]["message"]["content"])
+    if not isinstance(result, dict) or any(
+        not isinstance(result.get(field), str) for field in ("action", "person", "reason", "answer")
+    ):
+        raise ValueError("Invalid assistant response")
+    return result
+
+
+def prepare_reply(user, intent):
+    action = intent["action"]
+    name = intent["person"].strip()[:100]
+    people = Persona.objects.annotate(full_name=Concat("nombre", Value(" "), "apellido"))
+    matches = people.filter(full_name__icontains=name).order_by("apellido", "nombre") if name else people.none()
+    if action in {"summary", "help"}:
+        return intent["answer"][:1400], [], []
+
+    if action == "people":
+        return "Personas del registro (hasta 15).", [
+            p.nombre_completo for p in (matches if name else people.order_by("apellido"))[:15]
+        ], []
+
+    if action in {"active", "visits"}:
+        visits = Visita.objects.select_related("persona").order_by("-hora_entrada")
+        if action == "active":
+            visits = visits.filter(Visita.presentes_en(timezone.now()))
+        if name:
+            visits = visits.filter(persona__in=matches)
+        rows = [
+            f"{v.persona.nombre_completo} · {v.motivo_visita} · "
+            f"{timezone.localtime(v.hora_entrada, SANTIAGO):%d/%m/%Y %H:%M} · {v.estado_recepcion}"
+            for v in visits[:15]
+        ]
+        return "Visitas encontradas (hasta 15)." if rows else "No encontré visitas para esa consulta.", rows, []
+
+    actions = {
+        "add_person": ("add_persona", "persona_add", "Revisar y registrar persona"),
+        "add_visit": ("add_visita", "visita_add", "Revisar y registrar visita"),
+        "delete_person": ("delete_persona", "persona_delete", "Revisar eliminación"),
+    }
+    if action not in actions:
+        raise ValueError("Unsupported action")
+    permission, route, label = actions[action]
+    if not user.has_perm("caso1_visitas." + permission):
+        return "Tu cuenta no tiene permiso para esta operación.", [], []
+    args, fields = [], {}
+    if action == "add_person":
+        parts = name.split(maxsplit=1)
+        if len(parts) == 2:
+            fields.update(nombre=parts[0], apellido=parts[1])
+    else:
+        candidates = list(matches[:2])
+        if len(candidates) != 1:
+            return "Escribe el nombre completo de una persona que pueda identificar de forma única.", [], []
+        person = candidates[0]
+        if action == "delete_person":
+            args = [quote(person.pk)]
+        else:
+            now = timezone.localtime(timezone.now(), SANTIAGO)
+            fields.update(persona=person.pk, motivo_visita=intent["reason"][:320], fecha=now.date())
+    url = reverse("admin:caso1_visitas_" + route, args=args)
+    if fields:
+        url += "?" + urlencode(fields)
+    return "Revisa los datos en Administración y confirma allí la operación.", [], [(url, label)]
+
+
+@require_http_methods(["GET", "POST"])
+def reception_assistant(request):
+    if not request.user.has_perms(("caso1_visitas.view_persona", "caso1_visitas.view_visita")):
+        raise PermissionDenied
+    key = os.getenv("GROQ_API_KEY")
+    form = AssistantForm(request.POST if request.method == "POST" else None)
+    context = {**admin.site.each_context(request), "title": "Asistente de recepción", "form": form,
+               "configured": bool(key)}
+    if key and form.is_valid():
+        try:
+            data = snapshot(7, False)
+            stats = {"inside": data["inside"], "daily": data["daily"]}
+            intent = groq_intent(key, form.cleaned_data["message"], stats)
+            context["reply"], context["rows"], context["links"] = prepare_reply(request.user, intent)
+        except HTTPError as error:
+            context["error"] = ("Se alcanzó el límite de consultas. Vuelve a intentar en unos minutos."
+                                if error.code == 429 else "Groq no pudo procesar la consulta. Revisa la configuración.")
+        except (URLError, TimeoutError):
+            context["error"] = "La IA no respondió a tiempo. Vuelve a intentar."
+        except (ValueError, TypeError, KeyError, IndexError):
+            context["error"] = "La IA devolvió una respuesta inválida. Prueba reformulando el mensaje."
+    return render(request, "admin/reception_assistant.html", context)
