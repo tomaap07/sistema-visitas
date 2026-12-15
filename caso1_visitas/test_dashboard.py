@@ -55,11 +55,22 @@ class ReceptionDashboardTests(APITestCase):
         self.assertEqual(len(data["daily"]), 7)
         self.assertEqual(data["daily"][-1], {"date": "2026-12-12", "entries": 2, "closed": 1})
         self.assertEqual(data["active_visits"], [
-            {"id": older.pk, "entered_at": older.hora_entrada.isoformat()},
-            {"id": active.pk, "entered_at": active.hora_entrada.isoformat()},
+            {"id": older.pk, "entered_at": older.hora_entrada.isoformat(), "reason": "Reunión"},
+            {"id": active.pk, "entered_at": active.hora_entrada.isoformat(), "reason": "Reunión"},
         ])
         self.assertNotContains(response, "12345678-5")
         self.assertNotContains(response, "Ana")
+
+    def test_active_visit_shows_name_with_person_permission(self):
+        self.viewer.user_permissions.add(Permission.objects.get(
+            codename="view_persona", content_type__app_label="caso1_visitas",
+        ))
+        self.authenticate(self.viewer)
+        self.make_visit()
+        with patch("caso1_visitas.dashboard.timezone.now", return_value=self.now):
+            response = self.client.get(self.url)
+        self.assertEqual(response.json()["active_visits"][0]["name"], "Ana Pérez")
+        self.assertNotContains(response, self.person.rut)
 
     def test_active_visits_change_revision_without_changing_daily_totals(self):
         self.authenticate(self.viewer)
@@ -114,7 +125,7 @@ class ReceptionDashboardTests(APITestCase):
         self.assertEqual(inside["inside"], 1)
         self.assertEqual(inside["active_visits"], [{
             "id": visit.pk, "entered_at": visit.hora_entrada.isoformat(),
-            "scheduled_exit_at": visit.hora_salida.isoformat(),
+            "scheduled_exit_at": visit.hora_salida.isoformat(), "reason": "Reunión",
         }])
         with patch("caso1_visitas.dashboard.timezone.now", return_value=visit.hora_salida):
             after = self.client.get(self.url, {"since": inside["revision"]}).json()

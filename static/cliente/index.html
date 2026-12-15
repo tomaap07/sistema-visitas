@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="tablero.css?v=5">
   <link rel="stylesheet" href="recepcion-3d.css?v=2">
   <link rel="stylesheet" href="hallow-controles.css?v=3">
-  <script defer src="config.js?v=2"></script><script defer src="recepcion-3d.js?v=8"></script><script defer src="tablero.js?v=6"></script><script defer src="app.js?v=20261214a"></script>
+  <script defer src="config.js?v=2"></script><script defer src="recepcion-3d.js?v=9"></script><script defer src="tablero.js?v=6"></script><script defer src="app.js?v=20261214a"></script>
   <script defer src="reproductor-juego.js?v=1"></script>
   <link rel="icon" type="image/svg+xml" href="ambient/recursos-hollow/favicon.svg">
   <link rel="stylesheet" href="ambient/css/ambiente-v2.css?v=20261213">
@@ -90,6 +90,8 @@
             <label for="reception-scene-visits" id="reception-scene-label" hidden>Visita activa</label>
             <select class="form-select" id="reception-scene-visits" aria-labelledby="reception-scene-label" hidden></select>
             <dl id="reception-scene-times" hidden>
+              <div id="reception-active-person-row" hidden><dt>Persona</dt><dd id="reception-active-person"></dd></div>
+              <div><dt>Motivo</dt><dd id="reception-active-reason"></dd></div>
               <div><dt>Hora de entrada</dt><dd id="reception-scene-entry"></dd></div>
               <div><dt>Tiempo dentro</dt><dd id="reception-scene-elapsed"></dd></div>
               <div id="reception-scene-scheduled" hidden><dt>Salida programada (Chile)</dt><dd id="reception-scene-exit"></dd></div>

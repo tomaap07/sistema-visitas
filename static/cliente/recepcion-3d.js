@@ -78,6 +78,9 @@
         element('history-exit').textContent = historyFormat.format(visit.exitedAt);
         element('history-duration').textContent = duration(visit.enteredAt, visit.exitedAt);
       } else if (visit) {
+        element('active-person-row').hidden = !visit.name;
+        element('active-person').textContent = visit.name ?? '';
+        element('active-reason').textContent = visit.reason || 'Sin motivo registrado';
         entry.textContent = timeFormat.format(visit.enteredAt);
         if (!scheduled.hidden) exitTime.textContent = timeFormat.format(visit.scheduledExit);
         updateElapsed();
@@ -156,11 +159,11 @@
       const ids = [...rows.keys()];
       const orderChanged = ids.some((id, index) => {
         const choice = selector.options[index + 1];
-        const title = historyMode ? rows.get(id).name : '';
+        const title = rows.get(id).name || '';
         return choice?.value !== String(id) || choice.text !== (title || `Visita #${id}`);
       });
       if (orderChanged || selector.options.length !== ids.length + 1) {
-        const options = ids.map(id => new Option((historyMode && rows.get(id).name) || `Visita #${id}`, String(id)));
+        const options = ids.map(id => new Option(rows.get(id).name || `Visita #${id}`, String(id)));
         selector.replaceChildren(new Option('Seleccionar visita', ''), ...options);
       }
       label.textContent = historyMode ? 'Visita anterior' : liveLabel;
@@ -250,7 +253,8 @@
         const enteredAt = Date.parse(row.entered_at);
         if (!Number.isSafeInteger(row.id) || !Number.isFinite(enteredAt) || next.has(row.id)) continue;
         const assigned = previous?.get(row.id)?.room;
-        next.set(row.id, {enteredAt, room: assigned, scheduledExit: Date.parse(row.scheduled_exit_at)});
+        next.set(row.id, {enteredAt, room: assigned, scheduledExit: Date.parse(row.scheduled_exit_at),
+          name: row.name, reason: row.reason});
         if (assigned !== undefined) occupancy[assigned] = (occupancy[assigned] ?? 0) + 1;
       }
       let available = 0;

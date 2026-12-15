@@ -27,7 +27,7 @@ WAIT_SECONDS = 8
 CHECK_SECONDS = 2
 
 
-def snapshot(days):
+def snapshot(days, may_view_names):
     now = timezone.now()
     today = timezone.localdate(now, timezone=SANTIAGO)
     first = today - timedelta(days=days - 1)
@@ -37,6 +37,12 @@ def snapshot(days):
     open_visit = Visita.presentes_en(now)
     # Keep open visits distinct and group only closed visits by day. Both
     # views then use one database snapshot even during a concurrent checkout.
+    details = {"reason": Case(When(open_visit, then=F("motivo_visita")))}
+    if may_view_names:
+        details.update({
+            "first_name": Case(When(open_visit, then=F("persona__nombre"))),
+            "last_name": Case(When(open_visit, then=F("persona__apellido"))),
+        })
     groups = (
         Visita.objects.filter(in_range | open_visit)
         .annotate(
@@ -45,7 +51,8 @@ def snapshot(days):
             entered_at=Case(When(open_visit, then=F("hora_entrada"))),
             scheduled_exit=Case(When(open_visit, then=F("hora_salida"))),
         )
-        .values("day", "active_id", "entered_at", "scheduled_exit")
+        .annotate(**details)
+        .values("day", "active_id", "entered_at", "scheduled_exit", *details)
         .annotate(entries=Count("pk", filter=in_range))
         .order_by()
     )
@@ -61,7 +68,10 @@ def snapshot(days):
             visit = {
                 "id": row["active_id"],
                 "entered_at": row["entered_at"].isoformat(),
+                "reason": row["reason"],
             }
+            if may_view_names:
+                visit["name"] = f"{row['first_name']} {row['last_name']}"
             if row["scheduled_exit"] is not None:
                 visit["scheduled_exit_at"] = row["scheduled_exit"].isoformat()
             active_visits.append(visit)
@@ -99,9 +109,10 @@ class ReceptionDashboard(ReceptionView):
         if since is not None and not re.fullmatch(r"[a-f0-9]{64}", since):
             raise ValidationError({"since": "La revisión del tablero no es válida."})
 
+        may_view_names = request.user.has_perm("caso1_visitas.view_persona")
         deadline = monotonic() + WAIT_SECONDS
         while True:
-            payload = snapshot(days)
+            payload = snapshot(days, may_view_names)
             if payload["revision"] != since:
                 return Response(payload)
             remaining = deadline - monotonic()
