@@ -1,0 +1,16 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/assistant-widget.css' %}?v=2">
+<script defer src="{% static 'js/assistant-widget.js' %}?v=2"></script>
+{% if perms.caso1_visitas.view_persona and perms.caso1_visitas.view_visita %}
+<button class="ha-assistant-launch" id="ha-assistant-launch" type="button" aria-label="Abrir asistente IA"
+        aria-haspopup="dialog" aria-controls="ha-assistant-widget" aria-expanded="false">
+  <img src="{% static 'recursos-hollow/personajes/knight.png' %}" alt="">
+</button>
+<dialog class="ha-assistant-widget" id="ha-assistant-widget" aria-labelledby="ha-assistant-heading">
+  <header>
+    <h2 id="ha-assistant-heading">Asistente IA</h2>
+    <form method="dialog"><button type="submit" aria-label="Cerrar asistente">×</button></form>
+  </header>
+  <iframe title="Chat del asistente" data-url="{% url 'site_assistant' %}?panel=1"></iframe>
+</dialog>
+{% endif %}

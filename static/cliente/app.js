@@ -8,6 +8,7 @@
     $('workspace-title').textContent = 'Panel en vivo';
   }
   const base = (embedded ? location.origin : window.HALLOW_CONFIG.apiBase).replace(/\/$/, '');
+  const assistant = window.createAssistantWidget(request, base);
   const sessionLogin = '/visitas/acceso/?next=/cliente/';
   const productionClient = !embedded && base === 'https://sistema-visitas-kohl.vercel.app';
   for (const link of document.querySelectorAll('[data-site-link]')) link.href = base + '/visitas/';
@@ -26,6 +27,9 @@
   };
   const reset = () => {
     dashboard.stop();
+    assistant.hide();
+    $('client-menu').hidden = true;
+    $('client-menu').setAttribute('aria-expanded', 'false');
     version++; access = refresh = refreshing = null; permissions = {}; records = {personas:[],visitas:[]};
     loading = false;
     $('workspace').hidden = $('logout').hidden = $('site-navigation').hidden = true;
@@ -174,8 +178,10 @@
     $('login-panel').hidden=$('session-panel').hidden=true;
     $('workspace').hidden=$('logout').hidden=false;
     $('site-navigation').hidden=false;
+    $('client-menu').hidden=false;
     const canReadRegister = permissions.persona?.view && permissions.visita?.view;
     $('site-register').hidden = !canReadRegister;
+    if (canReadRegister) assistant.show(me.username);
     $('site-add-visit').hidden = !(canReadRegister && permissions.visita.add &&
       permissions.persona.add && permissions.persona.change);
     $('site-admin').hidden=!me.is_staff;

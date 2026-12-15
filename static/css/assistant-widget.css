@@ -73,3 +73,54 @@
 }
 .ha-assistant-panel a.button { display: inline-block; text-decoration: none; }
 .ha-assistant-panel [role="alert"] { color: #ffb6ae; }
+
+.ha-assistant-launch {
+  display: grid;
+  place-items: center;
+  width: 3.55rem;
+  height: 3.55rem;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #172b35;
+}
+.ha-assistant-launch[hidden] { display: none; }
+.ha-assistant-launch img {
+  width: 2.45rem;
+  height: 2.45rem;
+  object-fit: cover;
+  object-position: center 20%;
+  transform: scale(1.25);
+}
+.ha-assistant-launch:hover { background: #284450; }
+.ha-assistant-client { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.ha-assistant-chat { flex: 1; overflow: auto; padding: .8rem; }
+.ha-assistant-chat article { padding: .55rem .75rem; margin-bottom: .55rem; background: #18313a; border-radius: .55rem; }
+.ha-assistant-chat article p { margin: .25rem 0; white-space: pre-wrap; }
+.ha-assistant-compose { padding: .6rem .8rem; border-top: 1px solid #57737b; }
+.ha-assistant-compose textarea { display: block; margin-bottom: .45rem; }
+.ha-assistant-reset { border: 0; background: none; color: #e0eaf0; padding: .4rem; text-decoration: underline; }
+.ha-assistant-status { margin: .3rem 0 0; }
+.ha-assistant-status:empty { display: none; }
+.ha-mobile-menu { display: none; }
+@media (max-width: 700px) {
+  .ha-mobile-menu:not([hidden]) {
+    display: inline-grid;
+    place-items: center;
+    margin-left: auto;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid #78959a;
+    border-radius: .55rem;
+    background: #19323b;
+    color: #edf4f6;
+    font-size: 1.3rem;
+    cursor: pointer;
+  }
+  .ha-mobile-menu[aria-expanded="false"] ~ [data-menu-panel] { display: none !important; }
+  .ha-mobile-menu[aria-expanded="true"] ~ [data-menu-panel]:not([hidden]) { flex-basis: 100%; }
+  .ha-mobile-menu[aria-expanded="true"] ~ :is(.client-nav, .site-navigation)[data-menu-panel]:not([hidden]) {
+    display: grid;
+    gap: .45rem;
+  }
+}

@@ -15,13 +15,14 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.auth.decorators import login_required
 from django.conf import settings
 from django.http import HttpResponseForbidden
 from django.urls import include, path
 from django.views.generic import RedirectView
 
 from caso1_visitas.api import router
-from caso1_visitas.assistant import reception_assistant
+from caso1_visitas.assistant import reception_assistant, reception_assistant_api
 from caso1_visitas.access import ReceptionLogin, reception_client, reception_session
 from caso1_visitas.dashboard import ReceptionDashboard, ReceptionHistory
 from caso1_visitas.api_views import api_auth, api_home, token_obtain, token_refresh, current_user
@@ -35,6 +36,7 @@ urlpatterns = [
     path('admin/login/', ReceptionLogin.as_view(admin_entry=True, next_page='admin:index')),
     path('admin/asistente/', admin.site.admin_view(reception_assistant), name='reception_assistant'),
     path('admin/', admin.site.urls),
+    path('asistente/', login_required(reception_assistant, login_url='visita_login'), name='site_assistant'),
     path('cliente/', reception_client, name='cliente_web'),
     path('cliente/sesion/', reception_session, name='cliente_session'),
     path('', include('caso1_visitas.urls')),
@@ -43,6 +45,7 @@ urlpatterns = [
 
     path("api/", api_home, name="api_home"),
     path("api/me/", current_user, name="api_current_user"),
+    path("api/asistente/", reception_assistant_api, name="reception_assistant_api"),
     path("api/recepcion/", ReceptionDashboard.as_view(), name="api_recepcion"),
     path("api/recepcion/historial/", ReceptionHistory.as_view(), name="api_recepcion_historial"),
     path("api/", include(router.urls)), 

@@ -11,12 +11,17 @@ from urllib.request import Request, urlopen
 from django import forms
 from django.contrib import admin
 from django.contrib.admin.utils import quote
+from django.core import signing
 from django.core.exceptions import PermissionDenied
 from django.db.models import Value
 from django.db.models.functions import Concat
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_http_methods
 
@@ -83,6 +88,8 @@ def groq_intent(key, message, stats, recent_messages=()):
 
 def prepare_reply(user, intent):
     action = intent["action"]
+    if not user.is_staff and action not in {"help", "summary"}:
+        return "Tu acceso es de consulta. Puedo explicar el funcionamiento de la página o resumir la actividad general.", [], []
     name = intent["person"].strip()[:100]
     people = Persona.objects.annotate(full_name=Concat("nombre", Value(" "), "apellido"))
     matches = people.filter(full_name__icontains=name).order_by("apellido", "nombre") if name else people.none()
@@ -115,7 +122,7 @@ def prepare_reply(user, intent):
     if action not in actions:
         raise ValueError("Unsupported action")
     permission, route, label = actions[action]
-    if not user.has_perm("caso1_visitas." + permission):
+    if not user.is_staff or not user.has_perm("caso1_visitas." + permission):
         return "Tu cuenta no tiene permiso para esta operación.", [], []
     args, fields = [], {}
     if action == "add_person":
@@ -138,6 +145,7 @@ def prepare_reply(user, intent):
     return "Revisa los datos en Administración y confirma allí la operación.", [], [(url, label)]
 
 
+@never_cache
 @xframe_options_sameorigin
 @require_http_methods(["GET", "POST"])
 def reception_assistant(request):
@@ -148,38 +156,79 @@ def reception_assistant(request):
     thread = request.session.get("reception_assistant_thread", [])
     if request.method == "POST" and "reset" in request.POST:
         request.session.pop("reception_assistant_thread", None)
-        return redirect(reverse("reception_assistant") + ("?panel=1" if in_panel else ""))
+        return redirect(request.path + ("?panel=1" if in_panel else ""))
     form = AssistantForm(request.POST if request.method == "POST" else None)
     context = {**admin.site.each_context(request), "title": "Asistente de recepción", "form": form,
                "configured": bool(key), "thread": thread, "in_panel": in_panel,
                "assistant_base": "admin/reception_assistant_panel.html" if in_panel else "admin/base_site.html"}
     if key and form.is_valid():
-        try:
-            message = form.cleaned_data["message"]
-            greeting = re.sub(r"[^\w\s]", "", message.casefold()).strip()
-            general = greeting in {"hola", "holaa", "buenas", "buenos días", "buenas tardes", "buenas noches"}
-            if general:
-                context["reply"] = (
-                    f"¡Hola, {request.user.get_username()}! ¿En qué te ayudo? "
-                    "Puedo decirte quién está dentro o preparar una nueva visita."
-                )
-            else:
-                data = snapshot(7, False)
-                stats = {"inside": data["inside"], "daily": data["daily"]}
-                intent = groq_intent(key, message, stats, thread[-4:])
-                general = intent["action"] == "help"
-                context["reply"], context["rows"], context["links"] = prepare_reply(request.user, intent)
-            context["message"] = message
-            context["form"] = AssistantForm()
-            request.session["reception_assistant_thread"] = [
-                *thread[-5:], {"message": message, "reply": context["reply"], "general": general}
-            ]
-        except HTTPError as error:
-            logger.warning("Groq devolvió HTTP %s", error.code)
-            context["error"] = ("Se alcanzó el límite de consultas. Vuelve a intentar en unos minutos."
-                                if error.code == 429 else "Groq no pudo procesar la consulta. Revisa la configuración.")
-        except (URLError, TimeoutError):
-            context["error"] = "La IA no respondió a tiempo. Vuelve a intentar."
-        except (ValueError, TypeError, KeyError, IndexError):
-            context["error"] = "La IA devolvió una respuesta inválida. Prueba reformulando el mensaje."
+        message = form.cleaned_data["message"]
+        answer, turn = assistant_answer(request.user, key, message, thread)
+        context.update(answer)
+        if turn:
+            context.update(message=message, form=AssistantForm())
+            request.session["reception_assistant_thread"] = [*thread[-5:], turn]
     return render(request, "admin/reception_assistant.html", context)
+
+
+def assistant_answer(user, key, message, thread):
+    greeting = re.sub(r"[^\w\s]", "", message.casefold()).strip()
+    general = greeting in {"hola", "holaa", "buenas", "buenos días", "buenas tardes", "buenas noches"}
+    try:
+        if general:
+            suggestion = ("Puedo consultar el registro o preparar una visita." if user.is_staff else
+                          "Puedo ayudarte a usar el panel o explicar sus datos generales.")
+            reply, rows, links = f"¡Hola, {user.get_username()}! ¿En qué te ayudo? {suggestion}", [], []
+        else:
+            data = snapshot(7, False)
+            stats = {"inside": data["inside"], "daily": data["daily"]}
+            if not user.is_staff:
+                stats["access"] = (
+                    "Solo consulta agregada y ayuda de la página. El panel tiene un registro de lectura, "
+                    "gráficos de recepción y una sala 3D con historial. No prometas altas, cambios ni borrados."
+                )
+            intent = groq_intent(key, message, stats, thread[-4:])
+            general = intent["action"] == "help"
+            reply, rows, links = prepare_reply(user, intent)
+        return {"reply": reply, "rows": rows, "links": links}, {
+            "message": message, "reply": reply, "general": general,
+        }
+    except HTTPError as error:
+        logger.warning("Groq devolvió HTTP %s", error.code)
+        message = ("Se alcanzó el límite de consultas. Vuelve a intentar en unos minutos."
+                   if error.code == 429 else "Groq no pudo procesar la consulta. Revisa la configuración.")
+    except (URLError, TimeoutError):
+        message = "La IA no respondió a tiempo. Vuelve a intentar."
+    except (ValueError, TypeError, KeyError, IndexError):
+        message = "La IA devolvió una respuesta inválida. Prueba reformulando el mensaje."
+    return {"error": message}, None
+
+
+@never_cache
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def reception_assistant_api(request):
+    if not request.user.has_perms(("caso1_visitas.view_persona", "caso1_visitas.view_visita")):
+        return Response({"detail": "Tu cuenta no tiene acceso al asistente."}, status=403)
+    form = AssistantForm(request.data)
+    if not form.is_valid():
+        return Response({"detail": "Escribe un mensaje de hasta 500 caracteres."}, status=400)
+    key = os.getenv("GROQ_API_KEY", "").strip()
+    if not key:
+        return Response({"detail": "El asistente requiere configurar la clave de Groq en el servidor."}, status=503)
+    thread = []
+    token = request.data.get("conversation")
+    if isinstance(token, str) and len(token) <= 40000:
+        try:
+            state = signing.loads(token, salt="reception-assistant", max_age=3600)
+            if state["user"] == request.user.pk:
+                thread = state["thread"]
+        except signing.BadSignature:
+            pass
+    answer, turn = assistant_answer(request.user, key, form.cleaned_data["message"], thread)
+    if turn is None:
+        return Response({"detail": answer["error"]}, status=502)
+    answer["conversation"] = signing.dumps(
+        {"user": request.user.pk, "thread": [*thread[-4:], turn]}, salt="reception-assistant", compress=True,
+    )
+    return Response(answer)

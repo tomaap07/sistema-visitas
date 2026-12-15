@@ -170,11 +170,13 @@
 
 {% block nav-global %}
 {% if has_permission %}
-<nav class="ha-admin-primary" aria-label="Navegación principal">
+<button class="ha-mobile-menu" type="button" data-mobile-menu aria-label="Menú de navegación"
+        aria-expanded="false" aria-controls="ha-admin-primary ha-admin-nav">☰</button>
+<nav id="ha-admin-primary" data-menu-panel class="ha-admin-primary" aria-label="Navegación principal">
   <div class="site-pages">{% include "visita/navigation_links.html" %}</div>
   <div class="site-actions">{% include "visita/navigation_actions.html" %}</div>
 </nav>
-<nav class="ha-admin-nav" aria-label="Atajos de administración">
+<nav id="ha-admin-nav" data-menu-panel class="ha-admin-nav" aria-label="Atajos de administración">
   <a href="{% url 'admin:index' %}">Panel</a>
   {% if perms.caso1_visitas.view_persona and perms.caso1_visitas.view_visita %}<a href="{% url 'reception_assistant' %}">Asistente IA</a>{% endif %}
   {% if perms.caso1_visitas.view_visita or perms.caso1_visitas.change_visita %}<a href="{% url 'admin:caso1_visitas_visita_changelist' %}">Visitas</a>{% endif %}
@@ -196,18 +198,6 @@
 {% endblock %}
 
 {% block footer %}{{ block.super }}
-{% if has_permission and perms.caso1_visitas.view_persona and perms.caso1_visitas.view_visita %}
-<link rel="stylesheet" href="{% static 'css/assistant-widget.css' %}?v=1">
-<button class="ha-assistant-launch" id="ha-assistant-launch" type="button"
-        aria-haspopup="dialog" aria-controls="ha-assistant-widget" aria-expanded="false">Asistente IA</button>
-<dialog class="ha-assistant-widget" id="ha-assistant-widget" aria-labelledby="ha-assistant-heading">
-  <header>
-    <h2 id="ha-assistant-heading">Asistente IA</h2>
-    <form method="dialog"><button type="submit" aria-label="Cerrar asistente">×</button></form>
-  </header>
-  <iframe title="Chat del asistente" data-url="{% url 'reception_assistant' %}?panel=1"></iframe>
-</dialog>
-<script defer src="{% static 'js/assistant-widget.js' %}?v=1"></script>
-{% endif %}
+{% include "visita/assistant_widget.html" %}
 <img class="ha-admin-knight" src="{% static 'recursos-hollow/personajes/knight.png' %}" alt="" aria-hidden="true">
 {% endblock %}

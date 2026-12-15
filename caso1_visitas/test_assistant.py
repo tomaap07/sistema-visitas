@@ -46,3 +46,24 @@ class ReceptionAssistantTests(TestCase):
         self.assertEqual(groq.call_args.args[3][0]["message"], "¡Hola!")
         self.client.post(self.url, {"reset": "1"})
         self.assertNotContains(self.client.get(self.url), "Una explicación breve.")
+
+    @patch.dict("os.environ", {"GROQ_API_KEY": "test"})
+    @patch("caso1_visitas.assistant.groq_intent")
+    def test_external_reader_cannot_prepare_mutations_even_with_model_output(self, groq):
+        from rest_framework_simplejwt.tokens import AccessToken
+
+        reader = get_user_model().objects.create_user(username="cliente-ia")
+        reader.user_permissions.set(self.staff.user_permissions.all())
+        person = Persona.objects.create(rut="123456785", nombre="Ana", apellido="Pérez")
+        url = reverse("reception_assistant_api")
+        self.assertEqual(self.client.post(url, {"message": "Hola"}).status_code, 401)
+        groq.return_value = {"action": "delete_person", "person": "Ana Pérez", "reason": "", "answer": ""}
+        data = {"message": "Borra a Ana Pérez"}
+        response = self.client.post(url, data, HTTP_AUTHORIZATION=f"Bearer {AccessToken.for_user(reader)}")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["links"], [])
+        self.assertEqual(response.json()["rows"], [])
+        self.assertIn("Tu acceso es de consulta", response.json()["reply"])
+        response = self.client.post(url, data, HTTP_AUTHORIZATION=f"Bearer {AccessToken.for_user(self.staff)}")
+        self.assertTrue(response.json()["links"])
+        self.assertTrue(Persona.objects.filter(pk=person.pk).exists())

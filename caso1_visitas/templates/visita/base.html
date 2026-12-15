@@ -23,7 +23,9 @@
   <a class="ha-skip" href="#contenido">Saltar al contenido</a>
   <header class="header"><div class="shell header-inner">
     <a class="brand ha-brand-lockup" href="{% url 'visita_list' %}" aria-label="Hallow Agenda, Registro de visitas"><img class="ha-brand-hornet" src="{% static 'recursos-hollow/personajes/hornet/hornet_idle_1.png' %}" alt="" width="40" height="48"><span><span class="brand-name">Hallow Agenda</span><span class="ha-section-name">Registro de visitas</span></span></a>
-    <nav class="site-navigation" aria-label="Navegación principal">
+    <button class="ha-mobile-menu" type="button" data-mobile-menu aria-label="Menú de navegación"
+            aria-expanded="false" aria-controls="ha-site-navigation">☰</button>
+    <nav id="ha-site-navigation" data-menu-panel class="site-navigation" aria-label="Navegación principal">
       <div class="site-pages">
         {% include "visita/navigation_links.html" %}
       </div>
@@ -37,4 +39,5 @@
     {% block content %}{% endblock %}
   </main>
   <footer class="shell footer"><span>✧ &nbsp; HALLOW AGENDA</span><a href="{% url 'api_home' %}">Documentación de la API</a></footer>
+  {% include "visita/assistant_widget.html" %}
 </body></html>
