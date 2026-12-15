@@ -10,59 +10,24 @@ body.ha-controls :is(.button, .btn, .ha-hero-button, .site-pages a, .client-nav 
   transform: none;
 }
 body.ha-controls :is(.button:not(.button-secondary), .btn-primary, .ha-hero-button, .submit-row .default, .object-tools .addlink) {
-  --control-fill: #e7c592; --control-edge: #e7c592; --control-ink: #172524; --control-hover: #ffdda9;
+  --control-fill: #a9d0d8; --control-edge: #a9d0d8; --control-ink: #172524; --control-hover: #c5e6eb;
 }
 body.ha-controls :is(.btn-danger, .btn-outline-danger, .deletelink) {
   --control-fill: #452a30; --control-edge: #bd7d89; --control-ink: #ffe7eb; --control-hover: #683644;
 }
 body.ha-controls :is(.site-pages a, .client-nav a, .ha-admin-nav a)[aria-current]:not([aria-current="false"]) {
-  --control-fill: #25423f; --control-edge: #c7a777; --control-ink: #f1d4a6;
+  --control-fill: #25423f; --control-edge: #79a8a5; --control-ink: #d4efec;
 }
 body.ha-controls :is(.button, .btn, .ha-hero-button, .site-pages a, .client-nav a, .ha-admin-nav a, .ha-actions a,
   .submit-row input, .submit-row a.deletelink, .object-tools a, .actions button, #toolbar input[type="submit"]):hover {
   background: var(--control-hover, #365552); border-color: var(--control-edge, #77948f);
 }
-body.ha-controls :is(a, button, input[type="submit"]):focus-visible { outline: 2px solid #eac894; outline-offset: 3px; }
+body.ha-controls :is(a, button, input[type="submit"]):focus-visible { outline: 2px solid #afd7d6; outline-offset: 3px; }
 body.ha-controls :is(button, input):disabled { cursor: default; opacity: .64; }
-.ha-section-name { display: block; color: #eac894 !important; font: 650 .8rem/1.3 system-ui,sans-serif; letter-spacing: .025em; text-transform: none; }
+.ha-section-name { display: block; color: #afd7d6 !important; font: 650 .8rem/1.3 system-ui,sans-serif; letter-spacing: .025em; text-transform: none; }
 .ha-brand-lockup { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
 .ha-brand-lockup .ha-brand-hornet { width: 40px; height: 48px; flex: 0 0 40px; object-fit: contain; }
 .navbar-brand.ha-brand-lockup { height: auto; min-height: 52px; padding-block: 2px; white-space: normal; }
 @media (max-width: 760px) {
   body.ha-controls :is(.site-pages a, .site-pages button, .client-nav a, .client-nav button, .ha-admin-nav a) { padding-inline: 4px; font-size: .75rem; }
 }
-
-body.ha-controls .ha-game-window {
-  width: min(54rem, calc(100% - 1.5rem));
-  height: min(37rem, 82dvh);
-  max-width: none;
-  max-height: none;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid #627f81;
-  border-radius: .75rem;
-  background: #0b1820;
-  color: #edf6ef;
-  box-shadow: 0 20px 75px #0009;
-}
-.ha-game-window::backdrop { background: #030910bd; }
-.ha-game-surface {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  width: 100%;
-  height: 100%;
-  background: #0b1820;
-}
-.ha-game-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .4rem;
-  padding: .5rem .65rem;
-  border-bottom: 1px solid #446063;
-}
-.ha-game-tools h2 { flex: 1 0 auto; margin: 0; color: #f0eee5; font: 700 1rem Georgia, serif; }
-.ha-game-tools button { white-space: normal; }
-.ha-game-surface iframe { display: block; width: 100%; height: 100%; border: 0; }
-.ha-game-surface:fullscreen { width: 100vw; height: 100vh; }
-body.ha-controls .ha-game-window.ha-game-expanded { width: calc(100% - .5rem); height: calc(100dvh - .5rem); }

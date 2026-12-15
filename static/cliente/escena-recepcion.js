@@ -207,7 +207,7 @@ export async function createScene(viewport, onSelect, onLost) {
   const scene = new Scene();
   scene.add(new HemisphereLight(0xb4efff, 0x4e4e5f, 1.75));
   scene.add(new AmbientLight(0xb7cde1, 0.55));
-  const key = new DirectionalLight(0xffe5ca, 2.65);
+  const key = new DirectionalLight(0xd8f3ff, 2.65);
   key.position.set(3, 7, 5);
   scene.add(key);
   const rim = new DirectionalLight(0x5cdef0, 1.35);
@@ -229,7 +229,7 @@ export async function createScene(viewport, onSelect, onLost) {
   const shadowMaterial = makeShadow();
   const shadowGeometry = new PlaneGeometry(1.35, 1.12);
   const ringGeometry = new RingGeometry(0.43, 0.48, 48);
-  const ringMaterial = new MeshBasicMaterial({color: new Color(0xf7c978)});
+  const ringMaterial = new MeshBasicMaterial({color: new Color(0x9bd7ea)});
   const hitGeometry = new CylinderGeometry(0.45, 0.42, 1.23, 8);
   const hitMaterial = new MeshBasicMaterial({visible: false});
   const silhouette = new MeshBasicMaterial({color: 0x030508});

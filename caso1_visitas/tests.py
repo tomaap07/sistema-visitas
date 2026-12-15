@@ -35,19 +35,13 @@ class DatosAdministradosVisiblesTests(TestCase):
         self.assertContains(response, "Reunión con gerencia")
         self.assertEqual(response["Cache-Control"], "max-age=0, no-cache, no-store, must-revalidate, private")
 
-    def test_game_player_link_only_for_staff_in_evaluation(self):
-        url = reverse("visita_list")
-        player = "https://browsergames.ported2browser.app/games/hollow-knight/"
-        with override_settings(EVALUATION_MODE=False):
-            self.assertNotContains(self.client.get(url), player)
-        with override_settings(EVALUATION_MODE=True):
-            self.assertContains(self.client.get(url), player)
-            reader = get_user_model().objects.create_user(username="consulta")
-            reader.user_permissions.set(Permission.objects.filter(
-                content_type__app_label="caso1_visitas", codename__in=["view_visita", "view_persona"],
-            ))
-            self.client.force_login(reader)
-            self.assertNotContains(self.client.get(url), player)
+    @override_settings(EVALUATION_MODE=True)
+    def test_evaluation_navigation_omits_game_player(self):
+        for view in ("visita_list", "admin:index"):
+            response = self.client.get(reverse(view))
+            self.assertNotContains(response, "data-game-player")
+            self.assertNotContains(response, "reproductor-juego.js")
+            self.assertContains(response, "assistant-widget.js")
 
     def test_people_admin_keeps_search_actions_and_main_navigation(self):
         url = reverse("admin:caso1_visitas_persona_changelist")

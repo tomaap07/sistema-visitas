@@ -77,7 +77,7 @@
 .reception-scene-detail dl { display: grid; gap: .65rem; margin: .8rem 0 0; }
 .reception-scene-detail dl div { padding-top: .56rem; border-top: 1px solid #344f56; }
 .reception-scene-detail dt { color: var(--scene-muted); font-size: .75rem; font-weight: 500; }
-.reception-scene-detail dd { margin: .14rem 0 0; color: #f3d6a1; font-weight: 700; }
+.reception-scene-detail dd { margin: .14rem 0 0; color: #c2e5ea; font-weight: 700; }
 .reception-scene-detail .reception-scene-announcement { margin: .73rem 0 0; color: #b7e8de; }
 .reception-scene-announcement:empty { display: none; }
 .reception-room-controls {

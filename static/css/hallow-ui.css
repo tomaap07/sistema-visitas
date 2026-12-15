@@ -1,5 +1,5 @@
 :root {
-  --ha-gold: #eac894;
+  --ha-accent: #afd7d6;
   --ha-text: #f1f4ee;
   --ha-muted: #b5c9c5;
   --ha-edge: #456360;
@@ -10,27 +10,27 @@
 .site-navigation { gap: 12px; }
 .header { background: #091516f4; border-color: #324e4d; }
 .brand-name { color: var(--ha-text); }
-.brand small { color: var(--ha-gold); letter-spacing: .17em; }
+.brand small { color: var(--ha-accent); letter-spacing: .17em; }
 .site-pages a { border-radius: 6px; color: #d5e4df; }
-.site-pages a[aria-current="page"] { background: #25423f; color: #f1d4a6; }
+.site-pages a[aria-current="page"] { background: #25423f; color: #d4efec; }
 .site-pages a:hover { background: #25423f; color: white; }
 .button, .access-form .button {
   justify-content: center; gap: .58rem; min-height: 46px; border-radius: 6px;
-  border-color: #e7c592; background: #e7c592; color: #172524;
+  border-color: #a9d0d8; background: #a9d0d8; color: #172524;
   letter-spacing: .035em; text-transform: none; font-size: .88rem;
 }
-.button:hover, .button:focus-visible { background: #ffdda9; color: #172524; }
+.button:hover, .button:focus-visible { background: #c5e6eb; color: #172524; }
 .site-actions .button:not(.button-secondary) { color: #172524; }
 .button.button-secondary, .site-actions button, .evaluation-access .button-secondary {
   border-color: #688580; background: #20393b; color: #edf6ef;
 }
 .button.button-secondary:hover, .site-actions button:hover, .evaluation-access .button-secondary:hover {
-  border-color: var(--ha-gold); background: #365552; color: #fff;
+  border-color: var(--ha-accent); background: #365552; color: #fff;
 }
 button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
-  outline: 2px solid var(--ha-gold); outline-offset: 3px;
+  outline: 2px solid var(--ha-accent); outline-offset: 3px;
 }
-.eyebrow { color: var(--ha-gold); }
+.eyebrow { color: var(--ha-accent); }
 .intro, .section-heading p, .evaluation-access p { color: var(--ha-muted); }
 
 .reception-hero, .access-layout {
@@ -51,7 +51,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   color: var(--ha-text); font: 400 clamp(39px,5.5vw,73px)/.97 Georgia,serif;
   letter-spacing: -.035em; max-width: 10ch; margin: 12px 0 18px;
 }
-.reception-hero .hero-copy h1 em { color: var(--ha-gold); }
+.reception-hero .hero-copy h1 em { color: var(--ha-accent); }
 .reception-hero .intro { margin: 0 0 24px; font-size: 1rem; }
 .reception-hero .hero-actions { align-items: stretch; gap: 10px; }
 .scene-stage {
@@ -76,21 +76,21 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .register { padding: clamp(26px,5vw,60px) 0; }
 .register .section-heading { margin-bottom: 16px; }
 .register .section-heading h2 { font: 400 clamp(28px,4vw,40px)/1.1 Georgia,serif; color: var(--ha-text); }
-.register .count { color: var(--ha-gold); }
+.register .count { color: var(--ha-accent); }
 .register-filter { display: grid; grid-template-columns: minmax(0,1fr) minmax(160px,.33fr) auto; gap: 10px; align-items: end; padding: 14px; margin: 0 0 16px; border: 1px solid var(--ha-edge); border-radius: 10px; background: #12272bee; }
 .register-filter label { display: grid; gap: 6px; color: #dce8e3; font-size: .82rem; font-weight: 600; }
 .register-filter input, .register-filter select { min-width: 0; width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid #688581; border-radius: 5px; color: var(--ha-text); background: #102025; color-scheme: dark; }
 .register-filter input::placeholder { color: #a9bfbd; }
 .register-filter .button { justify-content: center; }
-.register-reset { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; color: #e6cb9f; text-decoration: underline; }
+.register-reset { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; color: #add0dc; text-decoration: underline; }
 .register-filter-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .register-table { border-radius: 10px; border-color: var(--ha-edge); }
 .register-table thead th { color: #ccddd4; background: #203c3b; }
 .register-table tbody tr:hover { background: #263f40; }
-.register-table .detail-link { color: var(--ha-gold); }
-.register-table .detail-link:hover { color: #ffe3b4; }
+.register-table .detail-link { color: var(--ha-accent); }
+.register-table .detail-link:hover { color: #d1eef4; }
 .form-layout:not(.access-layout) .form-intro h1, .detail-heading h1 { color: var(--ha-text); }
-.form-layout:not(.access-layout) .form-intro h1 em, .detail-heading h1 em { color: var(--ha-gold); }
+.form-layout:not(.access-layout) .form-intro h1 em, .detail-heading h1 em { color: var(--ha-accent); }
 
 @media (max-width: 760px) {
   .reception-hero, .access-layout { grid-template-columns: minmax(0, 1fr); padding: 18px; gap: 16px; }

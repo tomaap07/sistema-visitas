@@ -8,17 +8,17 @@
 {{ block.super }}
 <style>
     :root {
-        --primary: #a9414a;
-        --secondary: #3a242c;
-        --accent: #cf8488;
+        --primary: #486c7a;
+        --secondary: #243947;
+        --accent: #9dc8d3;
         --primary-fg: #eee7e5;
         --body-fg: #e5dedc;
         --body-bg: #10151d;
-        --darkened-bg: #25232b;
+        --darkened-bg: #202f39;
         --selected-row: #eee7e5;
-        --hairline-color: #42353c;
-        --link-fg: #a9414a;
-        --link-hover-color: #3a242c;
+        --hairline-color: #415964;
+        --link-fg: #486c7a;
+        --link-hover-color: #243947;
     }
 
     body {
@@ -32,7 +32,7 @@
     #header {
         background: #0d121a;
         color: #eee7e5;
-        border-bottom: 4px solid #a9414a;
+        border-bottom: 4px solid #486c7a;
     }
 
     #branding h1 a,
@@ -43,12 +43,12 @@
 
     #user-tools,
     #user-tools a {
-        color: #42353c;
+        color: #415964;
     }
 
     div.breadcrumbs {
-        background: #3a242c;
-        color: #25232b;
+        background: #243947;
+        color: #202f39;
     }
 
     div.breadcrumbs a {
@@ -58,14 +58,14 @@
     .module h2,
     .module caption,
     .inline-group h2 {
-        background: #a9414a;
+        background: #486c7a;
     }
 
     .submit-row input.default,
     input[type="submit"],
     input[type="button"],
     .button {
-        background: #a9414a;
+        background: #486c7a;
         border-radius: 8px;
     }
 
@@ -73,16 +73,16 @@
     input[type="submit"]:hover,
     input[type="button"]:hover,
     .button:hover {
-        background: #be5961;
+        background: #638e9a;
     }
 
     a:link,
     a:visited {
-        color: #a9414a;
+        color: #486c7a;
     }
 
     a:hover {
-        color: #3a242c;
+        color: #243947;
     }
 
     #content-main .module,
@@ -102,13 +102,13 @@
     .dashboard #content-main .module {
         margin-bottom: 0;
         background: rgba(24, 30, 39, .96);
-        border: 1px solid #42353c;
+        border: 1px solid #415964;
     }
 
     .dashboard #content-main .module caption,
     .dashboard #content-main .module h2 {
         padding: 12px 16px;
-        background: #3a242c;
+        background: #243947;
         color: #eee7e5;
         font-weight: 800;
     }
@@ -125,7 +125,7 @@
     .dashboard #content-main .module td,
     .dashboard #content-main .module th {
         padding: 12px 16px;
-        border-color: #42353c;
+        border-color: #415964;
     }
 
     #content-related {
@@ -134,12 +134,12 @@
 
     #content-related .module {
         background: #191e27;
-        border: 1px solid #42353c;
+        border: 1px solid #415964;
     }
 
     #content-related .module h2,
     #content-related .module h3 {
-        color: #3a242c;
+        color: #243947;
     }
 
     .object-tools a,
@@ -164,7 +164,7 @@
 {% block userlinks %}
   {% url 'django-admindocs-docroot' as docsroot %}
   {% if docsroot %}<a href="{{ docsroot }}">Documentación</a>{% endif %}
-  {% if user.has_usable_password and not mostrar_juego_evaluacion %}<a href="{% url 'admin:password_change' %}">Cambiar contraseña</a>{% endif %}
+  {% if user.has_usable_password and not credenciales_evaluacion_fijas %}<a href="{% url 'admin:password_change' %}">Cambiar contraseña</a>{% endif %}
   {% include "admin/color_theme_toggle.html" %}
 {% endblock %}
 
@@ -188,10 +188,9 @@
 
 {% block extrahead %}{{ block.super }}
 <link rel="icon" type="image/svg+xml" href="{% static 'recursos-hollow/favicon.svg' %}">
-<link rel="stylesheet" href="{% static 'css/ambiente-v2.css' %}?v=20261213">
-<link rel="stylesheet" href="{% static 'css/admin-v2.css' %}?v=9">
-<link rel="stylesheet" href="{% static 'css/hallow-controles.css' %}?v=3">
-<script defer src="{% static 'js/reproductor-juego.js' %}?v=1"></script>
+<link rel="stylesheet" href="{% static 'css/ambiente-v2.css' %}?v=20261215">
+<link rel="stylesheet" href="{% static 'css/admin-v2.css' %}?v=10">
+<link rel="stylesheet" href="{% static 'css/hallow-controles.css' %}?v=4">
 <script defer src="{% static 'js/escenario.js' %}?v=20261116"></script><script defer src="{% static 'js/companeros.js' %}?v=20261116" data-assets="{% static 'recursos-hollow/personajes/' %}"></script>
 <script defer src="{% static 'js/criaturas.js' %}?v=20261212" data-assets="{% static 'recursos-hollow/personajes/' %}"></script>
 <script defer src="{% static 'js/reproductor.js' %}?v=20261116" data-pharloom="{% static 'recursos-hollow/audio/needoline.mp3' %}" data-click="{% static 'recursos-hollow/audio/confirmar.mp3' %}" data-music="{% static 'sounds/ambiente-hallownest.mp3' %}"></script>

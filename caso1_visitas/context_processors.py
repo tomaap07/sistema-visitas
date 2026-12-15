@@ -7,8 +7,8 @@ from django.utils import timezone
 from .models import Persona, Visita
 
 
-def enlace_juego_evaluacion(request):
-    return {"mostrar_juego_evaluacion": settings.EVALUATION_MODE and request.user.is_staff}
+def configuracion_evaluacion(request):
+    return {"credenciales_evaluacion_fijas": settings.EVALUATION_MODE}
 
 
 def resumen_admin(request):

@@ -185,7 +185,6 @@
     $('site-add-visit').hidden = !(canReadRegister && permissions.visita.add &&
       permissions.persona.add && permissions.persona.change);
     $('site-admin').hidden=!me.is_staff;
-    $('site-game').hidden=!me.mostrar_juego_evaluacion;
     if (permissions.visita?.view) dashboard.start();
     await load();
   }
