@@ -1,6 +1,7 @@
 """Staff-only reception assistant. Writes use the existing Django admin forms."""
 
 import json
+import logging
 import os
 import re
 from urllib.error import HTTPError, URLError
@@ -20,6 +21,9 @@ from django.views.decorators.http import require_http_methods
 
 from .dashboard import SANTIAGO, snapshot
 from .models import Persona, Visita
+
+
+logger = logging.getLogger(__name__)
 
 
 class AssistantForm(forms.Form):
@@ -52,7 +56,10 @@ def groq_intent(key, message, stats):
         payload["reasoning_effort"] = "low"
     request = Request(
         "https://api.groq.com/openai/v1/chat/completions", data=json.dumps(payload).encode(),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        headers={
+            "Authorization": f"Bearer {key}", "Content-Type": "application/json",
+            "User-Agent": "HallowAgenda/1.0", "Accept": "application/json",
+        },
     )
     with urlopen(request, timeout=8) as response:
         data = json.load(response)
@@ -125,7 +132,7 @@ def prepare_reply(user, intent):
 def reception_assistant(request):
     if not request.user.has_perms(("caso1_visitas.view_persona", "caso1_visitas.view_visita")):
         raise PermissionDenied
-    key = os.getenv("GROQ_API_KEY")
+    key = os.getenv("GROQ_API_KEY", "").strip()
     form = AssistantForm(request.POST if request.method == "POST" else None)
     context = {**admin.site.each_context(request), "title": "Asistente de recepción", "form": form,
                "configured": bool(key)}
@@ -136,6 +143,7 @@ def reception_assistant(request):
             intent = groq_intent(key, form.cleaned_data["message"], stats)
             context["reply"], context["rows"], context["links"] = prepare_reply(request.user, intent)
         except HTTPError as error:
+            logger.warning("Groq devolvió HTTP %s", error.code)
             context["error"] = ("Se alcanzó el límite de consultas. Vuelve a intentar en unos minutos."
                                 if error.code == 429 else "Groq no pudo procesar la consulta. Revisa la configuración.")
         except (URLError, TimeoutError):
