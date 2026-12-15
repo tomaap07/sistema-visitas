@@ -32,3 +32,17 @@ class ReceptionAssistantTests(TestCase):
         self.assertContains(response, reverse("admin:caso1_visitas_persona_delete", args=[person.pk]))
         self.assertTrue(Persona.objects.filter(pk=person.pk).exists())
         self.assertIn("daily", groq.call_args.args[2])
+
+    @patch.dict("os.environ", {"GROQ_API_KEY": "test"})
+    @patch("caso1_visitas.assistant.groq_intent")
+    def test_greeting_and_follow_up(self, groq):
+        groq.return_value = {"action": "help", "person": "", "reason": "", "answer": "Una explicación breve."}
+        self.client.force_login(self.staff)
+        first = self.client.post(self.url, {"message": "¡Hola!"})
+        self.assertContains(first, "¡Hola, recepcion-ia!")
+        groq.assert_not_called()
+        follow_up = self.client.post(self.url, {"message": "Explícame qué es un eclipse"})
+        self.assertContains(follow_up, "Una explicación breve.")
+        self.assertEqual(groq.call_args.args[3][0]["message"], "¡Hola!")
+        self.client.post(self.url, {"reset": "1"})
+        self.assertNotContains(self.client.get(self.url), "Una explicación breve.")

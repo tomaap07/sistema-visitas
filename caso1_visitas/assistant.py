@@ -14,7 +14,7 @@ from django.contrib.admin.utils import quote
 from django.core.exceptions import PermissionDenied
 from django.db.models import Value
 from django.db.models.functions import Concat
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
@@ -33,24 +33,33 @@ class AssistantForm(forms.Form):
     )
 
 
-def groq_intent(key, message, stats):
+def groq_intent(key, message, stats, recent_messages=()):
     instructions = (
-        "Eres un asistente de recepción. Devuelve exclusivamente un objeto JSON "
+        "Eres un asistente conversacional general en español, con acceso a funciones de recepción. Devuelve exclusivamente un objeto JSON "
         "con action, person, reason y answer, todos cadenas. Acciones válidas: "
         "summary, active, people, visits, add_person, add_visit, delete_person, help. "
         "Para summary, responde en español usando solo las cifras de los últimos 7 días suministradas. "
         "Para las demás acciones extrae el nombre completo en person y el motivo en reason si existen. "
-        "Para help explica las operaciones disponibles. Jamás anuncies una escritura ya realizada."
+        "Para help responde directamente con una respuesta útil: saludos, preguntas generales, redacción, explicaciones o código. No remitas todo a recepción. "
+        "Usa los mensajes anteriores para interpretar referencias, pero actúa solo sobre el último. "
+        "Usa las cifras incluidas solo para preguntas sobre recepción. No afirmes que navegaste, ejecutaste código o guardaste registros."
     )
+    messages = [{"role": "system", "content": instructions + "\nEstadísticas: " + json.dumps(stats)}]
+    for turn in [*recent_messages, {"message": message}]:
+        text = re.sub(r"\b[\d.]{7,12}-?[\dkK]\b", "[identificador omitido]", turn["message"])
+        messages.append({"role": "user", "content": text})
+        if turn.get("general"):
+            answer = re.sub(r"\b[\d.]{7,12}-?[\dkK]\b", "[identificador omitido]", turn["reply"])[:2000]
+            messages.append({
+                "role": "assistant",
+                "content": json.dumps({"action": "help", "person": "", "reason": "", "answer": answer}),
+            })
     payload = {
         "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
         "response_format": {"type": "json_object"},
         "temperature": 0.1,
-        "max_completion_tokens": 1024,
-        "messages": [
-            {"role": "system", "content": instructions + "\nEstadísticas: " + json.dumps(stats)},
-            {"role": "user", "content": re.sub(r"\b[\d.]{7,12}-?[\dkK]\b", "[identificador omitido]", message)},
-        ],
+        "max_completion_tokens": 2048,
+        "messages": messages,
     }
     if payload["model"] in {"openai/gpt-oss-20b", "openai/gpt-oss-120b"}:
         payload["reasoning_effort"] = "low"
@@ -77,7 +86,7 @@ def prepare_reply(user, intent):
     people = Persona.objects.annotate(full_name=Concat("nombre", Value(" "), "apellido"))
     matches = people.filter(full_name__icontains=name).order_by("apellido", "nombre") if name else people.none()
     if action in {"summary", "help"}:
-        return intent["answer"][:1400], [], []
+        return intent["answer"].strip()[:5500] or "Puedo consultar personas y visitas o preparar un registro. ¿Qué necesitas?", [], []
 
     if action == "people":
         return "Personas del registro (hasta 15).", [
@@ -133,15 +142,34 @@ def reception_assistant(request):
     if not request.user.has_perms(("caso1_visitas.view_persona", "caso1_visitas.view_visita")):
         raise PermissionDenied
     key = os.getenv("GROQ_API_KEY", "").strip()
+    thread = request.session.get("reception_assistant_thread", [])
+    if request.method == "POST" and "reset" in request.POST:
+        request.session.pop("reception_assistant_thread", None)
+        return redirect("reception_assistant")
     form = AssistantForm(request.POST if request.method == "POST" else None)
     context = {**admin.site.each_context(request), "title": "Asistente de recepción", "form": form,
-               "configured": bool(key)}
+               "configured": bool(key), "thread": thread}
     if key and form.is_valid():
         try:
-            data = snapshot(7, False)
-            stats = {"inside": data["inside"], "daily": data["daily"]}
-            intent = groq_intent(key, form.cleaned_data["message"], stats)
-            context["reply"], context["rows"], context["links"] = prepare_reply(request.user, intent)
+            message = form.cleaned_data["message"]
+            greeting = re.sub(r"[^\w\s]", "", message.casefold()).strip()
+            general = greeting in {"hola", "holaa", "buenas", "buenos días", "buenas tardes", "buenas noches"}
+            if general:
+                context["reply"] = (
+                    f"¡Hola, {request.user.get_username()}! ¿En qué te ayudo? "
+                    "Puedo decirte quién está dentro o preparar una nueva visita."
+                )
+            else:
+                data = snapshot(7, False)
+                stats = {"inside": data["inside"], "daily": data["daily"]}
+                intent = groq_intent(key, message, stats, thread[-4:])
+                general = intent["action"] == "help"
+                context["reply"], context["rows"], context["links"] = prepare_reply(request.user, intent)
+            context["message"] = message
+            context["form"] = AssistantForm()
+            request.session["reception_assistant_thread"] = [
+                *thread[-5:], {"message": message, "reply": context["reply"], "general": general}
+            ]
         except HTTPError as error:
             logger.warning("Groq devolvió HTTP %s", error.code)
             context["error"] = ("Se alcanzó el límite de consultas. Vuelve a intentar en unos minutos."

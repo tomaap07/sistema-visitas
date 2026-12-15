@@ -1,7 +1,28 @@
 {% extends "admin/base_site.html" %}
 {% block content %}
 <section class="module" style="max-width: 46rem; padding: 1rem;">
-  <p>Consulta visitas y personas, resume los últimos siete días o prepara una operación de administración.</p>
+  <p>Conversa con la IA, consulta el registro o prepara una operación de administración.</p>
+  {% if thread %}
+    <section aria-label="Conversación reciente">
+      {% for turn in thread %}
+        <p><strong>Tú</strong><br>{{ turn.message|linebreaksbr }}</p>
+        <p><strong>Asistente</strong><br>{{ turn.reply|linebreaksbr }}</p>
+      {% endfor %}
+    </section>
+    <form method="post">
+      {% csrf_token %}
+      <button class="button" type="submit" name="reset" value="1">Nueva conversación</button>
+    </form>
+  {% endif %}
+  {% if reply %}
+    <section aria-label="Respuesta del asistente" aria-live="polite">
+      <p><strong>Tú</strong><br>{{ message }}</p>
+      <h2>Respuesta</h2>
+      <p>{{ reply|linebreaksbr }}</p>
+      {% if rows %}<ul>{% for row in rows %}<li>{{ row }}</li>{% endfor %}</ul>{% endif %}
+      {% for url, label in links %}<p><a class="button" href="{{ url }}">{{ label }}</a></p>{% endfor %}
+    </section>
+  {% endif %}
   {% if configured %}
     <form method="post" id="reception-assistant-form">
       {% csrf_token %}
@@ -19,13 +40,5 @@
     <p role="status">El asistente requiere configurar la clave de Groq en el servidor.</p>
   {% endif %}
   {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-  {% if reply %}
-    <section aria-label="Respuesta del asistente" aria-live="polite">
-      <h2>Respuesta</h2>
-      <p>{{ reply|linebreaksbr }}</p>
-      {% if rows %}<ul>{% for row in rows %}<li>{{ row }}</li>{% endfor %}</ul>{% endif %}
-      {% for url, label in links %}<p><a class="button" href="{{ url }}">{{ label }}</a></p>{% endfor %}
-    </section>
-  {% endif %}
 </section>
 {% endblock %}
